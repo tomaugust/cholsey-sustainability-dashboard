@@ -421,13 +421,6 @@ export function createScene(
     if (!pointers.delete(e.pointerId)) return;
     if (!pointers.size) state.dragging = false;
   };
-  // Plain scrolling over the map still scrolls the page; zoom needs Ctrl/Cmd
-  // (which is also what a trackpad pinch sends) or the +/- keys.
-  const onWheel = (e: WheelEvent) => {
-    if (!e.ctrlKey && !e.metaKey) return;
-    e.preventDefault();
-    zoom(Math.exp(e.deltaY * 0.001));
-  };
   const onKey = (e: KeyboardEvent) => {
     const step = 0.12;
     if (e.key === "ArrowLeft") rotate(-step, 0);
@@ -450,7 +443,6 @@ export function createScene(
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
-  canvas.addEventListener("wheel", onWheel, { passive: false });
   canvas.addEventListener("keydown", onKey);
 
   // ---- Sizing and loop ----
@@ -534,7 +526,6 @@ export function createScene(
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
-      canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("keydown", onKey);
       clearLayer();
       topGeo.dispose();

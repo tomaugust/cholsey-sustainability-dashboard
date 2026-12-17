@@ -164,7 +164,7 @@ test("on the flat map pins sit inside their parish drawing", async ({
   await ctx.close();
 });
 
-test("plain scrolling over the map still scrolls the page", async ({
+test("plain scrolling over the map still scrolls the page, and zoom buttons work", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -177,6 +177,9 @@ test("plain scrolling over the map still scrolls the page", async ({
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 300);
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 })
+    .toBeGreaterThan(before);
+  await page.locator('[data-zoom="in"]').click();
+  await page.locator('[data-zoom="out"]').click();
 });

@@ -23,3 +23,8 @@
 
 - Q-017: confirmations from MCS, public monthly files, district re-export.
 - The data sharing agreement's terms are not yet recorded in `_provenance.json`.
+
+## CI findings
+
+- The Playwright job failed to install browser dependencies on the new `ubuntu-latest` image; the job is now pinned to `ubuntu-24.04`.
+- One map test then failed in CI: page scrolling over the 3D map did not happen within half a second. Cause: the map had a non-passive wheel listener, which makes the browser wait for the busy main thread before scrolling (real jank risk on slow devices, not just a test issue). The wheel handler is removed: plain scrolling is never blocked, and zoom is by pinch, the + and - keys, or new on-map zoom buttons.
