@@ -8,7 +8,7 @@ what_this_means: |
 
   This shows the share of homes with a heat pump installed by a certified installer. A higher share is better, because heat pumps are the main way to stop heating homes with gas.
 
-  The source only counts installations certified under the MCS scheme. It reports for the whole South Oxfordshire district. Where the Cholsey figure is marked as an estimate, it is based on the district rate. In that case it cannot show how Cholsey differs from its neighbours.
+  The source only counts installations certified under the MCS scheme. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes, where a few installations make a big difference.
 opportunities:
   - title: Government grant for a heat pump
     description: The Boiler Upgrade Scheme gives a grant towards the cost of a heat pump for eligible homes in England.

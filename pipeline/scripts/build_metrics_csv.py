@@ -66,6 +66,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import sys
 import time
 from collections import Counter
 from datetime import UTC, datetime
@@ -97,7 +98,15 @@ from cholsey_pipeline.fetch.forest_research_canopy import (
     fetch_ward_canopy_for_country,
 )
 from cholsey_pipeline.fetch.http import fetch_file, latest_manifest
-from cholsey_pipeline.fetch.mcs_installations import REFERENCE_DATA_DIR, load_area_uptake
+from cholsey_pipeline.fetch.mcs_installations import (
+    REFERENCE_DATA_DIR,
+    TECHNOLOGIES,
+    district_timeline_file,
+    england_timeline_file,
+    load_parish_yearly,
+    load_yearly_counts,
+    parish_file,
+)
 from cholsey_pipeline.fetch.os_open_greenspace import SOURCE_ID as GREENSPACE_SOURCE_ID
 from cholsey_pipeline.fetch.os_open_greenspace import fetch_greenspace_sites
 from cholsey_pipeline.geography.boundaries import fetch_boundary
@@ -117,10 +126,10 @@ from cholsey_pipeline.metrics.greenspace import (
     compute_subject_greenspace_row,
 )
 from cholsey_pipeline.metrics.mcs import (
-    CHOLSEY_PARISH_CODE,
-    SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-    compute_district_uptake_row,
-    compute_subject_uptake_row,
+    ENGLAND_CODE,
+    SOUTH_OXFORDSHIRE_CODE,
+    TECHNOLOGY_NOTE,
+    compute_uptake_series,
 )
 from cholsey_pipeline.registry import (
     REPO_ROOT,
@@ -133,6 +142,7 @@ from cholsey_pipeline.validate.data_quality import (
     DQ_EXCEPTIONS_PATH,
     check_completeness,
     load_dq_exceptions,
+    validate_cumulative_non_decreasing,
     validate_ranges,
     validate_yoy_change,
 )
@@ -213,9 +223,6 @@ def _modal_survey_year(records: list[WardCanopyRecord]) -> int:
     real_years = [r.survey_year for r in records if r.survey_year]
     return Counter(real_years).most_common(1)[0][0]
 
-
-SOUTH_OXFORDSHIRE_CODE = "E07000179"
-ENGLAND_CODE = "E92000001"
 
 WEIGHTS_CSV = REPO_ROOT / "data" / "processed" / "geography" / "weights.csv"
 POPULATION_DENOMINATORS_CSV = (
@@ -748,105 +755,203 @@ def _build_energy_rows_for_fuel(
     return rows
 
 
-def _load_cholsey_households() -> int:
-    """Cholsey's real Census-day household count (P1.6's own OA-best-fit
-    figure, `households_census_day_oa_bestfit`), read from the already-
-    committed `population_denominators.csv` rather than hardcoded --
-    matches `tests/unit/test_metrics_mcs.py`'s literal 1,782, but loaded
-    from its real source file instead of repeating the number here."""
-    with POPULATION_DENOMINATORS_CSV.open(encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if (
-                row["parish_code"] == CHOLSEY_PARISH_CODE
-                and row["metric"] == "households_census_day_oa_bestfit"
-            ):
-                return int(row["value"])
-    raise ValueError(
-        f"No Cholsey households_census_day_oa_bestfit row in {POPULATION_DENOMINATORS_CSV}"
-    )
+HOUSEHOLDS_ALL_PATH = (
+    REPO_ROOT
+    / "pipeline"
+    / "src"
+    / "cholsey_pipeline"
+    / "geography"
+    / "reference_data"
+    / "oa_households_all_parishes.json"
+)
 
 
-def _build_mcs_rows(sources: dict[str, dict]) -> list[dict]:
-    """Metrics 5/6 (solar PV, heat pump uptake), subject + district rows
-    only -- `metrics/mcs.py`'s `compute_subject_uptake_row`/
-    `compute_district_uptake_row` were built and tested in a prior
-    firing (ADR-0007) but never actually wired into this script, a real
-    integration gap found and closed this firing. Comparator and
-    national rows stay out of scope: MCS's dashboard export is a single
-    manual, per-geography snapshot (Tom pulled South Oxfordshire once),
-    so each comparator or a national aggregate would need its own
-    separate manual pull -- not something this script can fetch live
-    (see ADR-0007's "Consequences").
+def _build_mcs_rows(geography: dict[str, dict], sources: dict[str, dict]) -> list[dict]:
+    """Metrics 5/6 (solar PV, heat pump uptake): a measured year-by-year series
+    for all eleven areas (ADR-0019, P3.11).
 
-    No live HTTP call: `fetch.mcs_installations.load_area_uptake` reads
-    the already-committed reference CSVs (`_provenance.json`'s own
-    documented, manual retrieval), so provenance here is this specific
-    committed file's own hash and the provenance.json's recorded
-    retrieval date, not a `fetch_file` manifest. The retrieval date (and
-    the row's year label) are read live from `_provenance.json`, not
-    hardcoded -- PR review finding, 2026-10-03: a literal date/year would
-    go stale the moment Tom re-pulls the dashboard and updates this file,
-    since `raw_sha256` would change while the date/year silently stayed
-    wrong."""
+    Cumulative MCS-certified installations to the end of each year, divided
+    by Census 2021 households, 2009 to the latest year:
+    - the nine parishes from the monthly parish files MCS supplied directly
+      (households = the Output Areas best-fitting each parish, so
+      `flag=parish_estimate`);
+    - South Oxfordshire from the dashboard's district timeline;
+    - England from the dashboard's England timelines.
+
+    No live HTTP call: everything is committed reference data (see
+    `fetch/reference_data/mcs_installations/_provenance.json`), so each row's
+    provenance is the specific committed file's own hash and the recorded
+    receipt date, not a `fetch_file` manifest. Dates are read from
+    `_provenance.json`, never hardcoded."""
     provenance = json.loads((REFERENCE_DATA_DIR / "_provenance.json").read_text(encoding="utf-8"))
-    # "retrieved_at" is a date only (Tom's manual browser session), e.g.
-    # "2026-09-30" -- midnight UTC is the real recorded date, not a
-    # guessed time-of-day. Its year also doubles as the row's year label
-    # ("as_of" is free prose -- "cumulative total to end of September
-    # 2026" -- not reliably machine-parseable, but it always describes a
-    # snapshot taken in the same year as retrieved_at).
-    retrieved_date = datetime.strptime(provenance["retrieved_at"], "%Y-%m-%d").replace(tzinfo=UTC)
-    retrieved_at = retrieved_date.isoformat()
-    mcs_year = retrieved_date.year
+    parish_prov = provenance["parish_extract"]
+    england_prov = provenance["england_export"]
+    households = json.loads(HOUSEHOLDS_ALL_PATH.read_text(encoding="utf-8"))
 
+    def iso(day_or_time: str) -> str:
+        fmt = "%Y-%m-%dT%H:%M:%SZ" if "T" in day_or_time else "%Y-%m-%d"
+        return datetime.strptime(day_or_time, fmt).replace(tzinfo=UTC).isoformat()
+
+    def sha(path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    first_year = 2009
+    last_year = int(parish_prov["latest_year"])
+    parish_note = (
+        "Installation counts are MCS's own for the parish. The household denominator is "
+        "the Census 2021 count for the Output Areas that best fit the parish (ADR-0005), "
+        "an approximation that matters most for the smallest parishes, and is fixed at "
+        "Census 2021 for every year. MCS counts certified installations, not households."
+    )
     rows: list[dict] = []
-    cholsey_households = _load_cholsey_households()
-    for technology in ("heat_pump", "solar_pv"):
-        record = load_area_uptake(technology)
-        csv_path = REFERENCE_DATA_DIR / "south_oxfordshire" / technology / "installation_uptake.csv"
-        raw_sha256 = hashlib.sha256(csv_path.read_bytes()).hexdigest()
-
-        subject_row = compute_subject_uptake_row(
-            record,
-            SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-            cholsey_households,
-            year=mcs_year,
-        )
-        district_row = compute_district_uptake_row(record, year=mcs_year)
-        for row in (subject_row, district_row):
-            rows.append(
-                build_metrics_row(
-                    row,
-                    source_id="mcs_installations",
-                    retrieved_at=retrieved_at,
-                    raw_sha256=raw_sha256,
-                    sources=sources,
+    for technology in TECHNOLOGIES:
+        metric_note = TECHNOLOGY_NOTE[technology]
+        series = []
+        for code, area in geography.items():
+            role = area["role"]
+            if role in ("subject", "comparator"):
+                info = households["parishes"][code]
+                flag_note = parish_note
+                if technology == "heat_pump":
+                    flag_note += (
+                        " Heat pump type is as supplied by MCS; assumed to be air source, "
+                        "matching the England and district series."
+                    )
+                series.append(
+                    (
+                        compute_uptake_series(
+                            technology=technology,
+                            area_code=code,
+                            area_name=area["name"],
+                            area_role=role,
+                            yearly_installations=load_parish_yearly(technology, area["name"]),
+                            households=info["households"],
+                            first_year=first_year,
+                            last_year=last_year,
+                            geography_used=(
+                                f"{area['name']} parish as assigned by MCS ({metric_note} "
+                                "installations, cumulative) over Census 2021 households of "
+                                f"{info['output_areas']} best-fit Output Area(s): "
+                                f"{info['households']:,}"
+                            ),
+                            flag="parish_estimate",
+                            flag_note=flag_note,
+                            last_year_cutoff=parish_prov["cutoff"],
+                        ),
+                        sha(parish_file(technology, area["name"])),
+                        iso(parish_prov["received_at"]),
+                    )
                 )
-            )
+            elif role == "district":
+                series.append(
+                    (
+                        compute_uptake_series(
+                            technology=technology,
+                            area_code=code,
+                            area_name=area["name"],
+                            area_role=role,
+                            yearly_installations=load_yearly_counts(
+                                district_timeline_file(technology)
+                            ),
+                            households=households["district"]["households"],
+                            first_year=first_year,
+                            last_year=last_year,
+                            geography_used=(
+                                f"South Oxfordshire ({SOUTH_OXFORDSHIRE_CODE}), MCS Data Dashboard "
+                                f"export ({metric_note} installations, cumulative) over Census "
+                                f"2021 households: {households['district']['households']:,}"
+                            ),
+                            flag="none",
+                            flag_note="",
+                            last_year_cutoff=provenance["as_of_iso"],
+                        ),
+                        sha(district_timeline_file(technology)),
+                        iso(provenance["retrieved_at"]),
+                    )
+                )
+            elif role == "national":
+                series.append(
+                    (
+                        compute_uptake_series(
+                            technology=technology,
+                            area_code=code,
+                            area_name=area["name"],
+                            area_role=role,
+                            yearly_installations=load_yearly_counts(
+                                england_timeline_file(technology)
+                            ),
+                            households=households["england"]["households"],
+                            first_year=first_year,
+                            last_year=last_year,
+                            geography_used=(
+                                f"England ({ENGLAND_CODE}), MCS Data Dashboard export "
+                                f"({metric_note} installations, cumulative) over Census "
+                                f"2021 households: {households['england']['households']:,}"
+                            ),
+                            flag="none",
+                            flag_note="",
+                            last_year_cutoff=england_prov["cutoff"],
+                        ),
+                        sha(england_timeline_file(technology)),
+                        iso(england_prov["retrieved_at"]),
+                    )
+                )
+        for area_rows, raw_sha256, retrieved_at in series:
+            for row in area_rows:
+                rows.append(
+                    build_metrics_row(
+                        row,
+                        source_id="mcs_installations",
+                        retrieved_at=retrieved_at,
+                        raw_sha256=raw_sha256,
+                        sources=sources,
+                    )
+                )
+        latest = [r for rs, _, _ in series for r in rs if r.year == last_year]
+        cholsey = next(r for r in latest if r.area_code == "E04012474")
         print(
-            f"  {technology}: subject {subject_row.value}% "
-            f"(~{subject_row.estimated_installations:.1f} est. installs), "
-            f"district {district_row.value}% "
-            f"({district_row.estimated_installations:.0f} installs)"
+            f"  {technology}: {len(latest)} areas, latest year {last_year}; "
+            f"Cholsey {cholsey.value:.2f}% ({cholsey.cumulative_installations} installs)"
         )
     return rows
 
 
+MCS_METRICS = ("solar_pv", "heat_pump")
+
+
+def _committed_rows_except_mcs() -> list[dict]:
+    """Every committed `metrics.csv` row that is not an MCS metric, unchanged
+    (empty strings preserved, not turned into nulls)."""
+    existing = pd.read_csv(METRICS_CSV_PATH, keep_default_na=False, float_precision="round_trip")
+    return existing[~existing["metric_id"].isin(MCS_METRICS)].to_dict("records")
+
+
 def main() -> None:
+    """Rebuild metrics.csv and the site JSON.
+
+    `--mcs-only` rebuilds just the solar PV and heat pump rows from the
+    committed MCS reference data and keeps every other row exactly as
+    committed. MCS data is supplied by hand, not fetched, so it needs no
+    ~15 minute live refetch of the other sources."""
+    mcs_only = "--mcs-only" in sys.argv[1:]
     geography = load_geography()
     sources = load_sources()
-    lsoa_weights = _load_lsoa_weights()
 
     all_rows: list[dict] = []
-    print("Fetching canopy...")
-    all_rows.extend(_build_canopy_rows(geography, sources))
-    for fuel in ("electricity", "gas"):
-        print(f"Fetching {fuel}...")
-        all_rows.extend(_build_energy_rows_for_fuel(fuel, geography, lsoa_weights, sources))
-    print("Fetching greenspace (this includes an England-wide fetch, budget ~10-15 minutes)...")
-    all_rows.extend(_build_greenspace_rows(geography, sources))
-    print("Fetching MCS uptake (subject+district only, see ADR-0007)...")
-    all_rows.extend(_build_mcs_rows(sources))
+    if mcs_only:
+        print("--mcs-only: keeping committed canopy, energy and greenspace rows")
+        all_rows.extend(_committed_rows_except_mcs())
+    else:
+        lsoa_weights = _load_lsoa_weights()
+        print("Fetching canopy...")
+        all_rows.extend(_build_canopy_rows(geography, sources))
+        for fuel in ("electricity", "gas"):
+            print(f"Fetching {fuel}...")
+            all_rows.extend(_build_energy_rows_for_fuel(fuel, geography, lsoa_weights, sources))
+        print("Fetching greenspace (includes an England-wide fetch, budget ~10-15 minutes)...")
+        all_rows.extend(_build_greenspace_rows(geography, sources))
+    print("Building MCS solar PV and heat pump series from committed reference data...")
+    all_rows.extend(_build_mcs_rows(geography, sources))
 
     df = rows_to_dataframe(all_rows)
 
@@ -857,6 +962,7 @@ def main() -> None:
     problems = [
         *validate_ranges(df, metrics),
         *validate_yoy_change(df, metrics, exceptions),
+        *validate_cumulative_non_decreasing(df, metrics),
         *check_completeness(
             df,
             sorted(df["metric_id"].unique()),

@@ -69,12 +69,30 @@
 
 | Area | Role | Year | Value | Unit | Flag |
 | --- | --- | --- | --- | --- | --- |
-| South Oxfordshire | district | 2026 | 2.73 | %_of_dwellings | none |
-| Cholsey | subject | 2026 | 2.73 | %_of_dwellings | parish_estimate |
+| Wallingford | comparator | 2026 | 0.972973 | %_of_dwellings | parish_estimate |
+| Moulsford | comparator | 2026 | 4.41176 | %_of_dwellings | parish_estimate |
+| South Stoke | comparator | 2026 | 3.28638 | %_of_dwellings | parish_estimate |
+| Brightwell-cum-Sotwell | comparator | 2026 | 2.66458 | %_of_dwellings | parish_estimate |
+| Aston Tirrold | comparator | 2026 | 2.72109 | %_of_dwellings | parish_estimate |
+| Aldworth | comparator | 2026 | 13.1579 | %_of_dwellings | parish_estimate |
+| Crowmarsh | comparator | 2026 | 1.92837 | %_of_dwellings | parish_estimate |
+| South Moreton | comparator | 2026 | 3.5461 | %_of_dwellings | parish_estimate |
+| South Oxfordshire | district | 2026 | 2.72696 | %_of_dwellings | none |
+| England | national | 2026 | 1.17024 | %_of_dwellings | none |
+| Cholsey | subject | 2026 | 2.80584 | %_of_dwellings | parish_estimate |
 
 ## solar_pv
 
 | Area | Role | Year | Value | Unit | Flag |
 | --- | --- | --- | --- | --- | --- |
-| South Oxfordshire | district | 2026 | 10.08 | %_of_dwellings | none |
-| Cholsey | subject | 2026 | 10.08 | %_of_dwellings | parish_estimate |
+| Wallingford | comparator | 2026 | 10.9189 | %_of_dwellings | parish_estimate |
+| Moulsford | comparator | 2026 | 11.7647 | %_of_dwellings | parish_estimate |
+| South Stoke | comparator | 2026 | 13.1455 | %_of_dwellings | parish_estimate |
+| Brightwell-cum-Sotwell | comparator | 2026 | 10.6583 | %_of_dwellings | parish_estimate |
+| Aston Tirrold | comparator | 2026 | 21.7687 | %_of_dwellings | parish_estimate |
+| Aldworth | comparator | 2026 | 12.2807 | %_of_dwellings | parish_estimate |
+| Crowmarsh | comparator | 2026 | 14.876 | %_of_dwellings | parish_estimate |
+| South Moreton | comparator | 2026 | 10.6383 | %_of_dwellings | parish_estimate |
+| South Oxfordshire | district | 2026 | 10.085 | %_of_dwellings | none |
+| England | national | 2026 | 7.41248 | %_of_dwellings | none |
+| Cholsey | subject | 2026 | 10.8305 | %_of_dwellings | parish_estimate |

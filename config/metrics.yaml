@@ -16,6 +16,8 @@
 #     better/worse) for the home-page indicator (development-plan.md §5, P5.2)
 #   tile_group: metrics sharing a value are combined into one home-page tile
 #     and one detail page (used for electricity + gas → "home_energy")
+#   cumulative: true marks a running total (e.g. MCS installations per household);
+#     it is checked for never falling year to year instead of by max_yoy_change_pct
 #   spec_ref: section of technical-specification.md this metric comes from
 #   stretch: true marks an optional/stretch metric (spec §3, metric 7)
 
@@ -63,7 +65,7 @@ metrics:
     unit: "%_of_dwellings"
     direction: higher_is_better
     valid_range: [0, 100]
-    max_yoy_change_pct: 60
+    cumulative: true  # running total: checked for never falling, not by year-on-year % (ADR-0019)
     similar_band_pct: 20
     spec_ref: "spec §3 metric 5"
 
@@ -72,7 +74,7 @@ metrics:
     unit: "%_of_dwellings"
     direction: higher_is_better
     valid_range: [0, 100]
-    max_yoy_change_pct: 60
+    cumulative: true  # running total: checked for never falling, not by year-on-year % (ADR-0019)
     similar_band_pct: 20
     spec_ref: "spec §3 metric 6"
 

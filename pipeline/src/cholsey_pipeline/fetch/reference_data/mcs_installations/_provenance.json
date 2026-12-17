@@ -30,5 +30,32 @@
     "south_oxfordshire_households_census2021": 61497,
     "source_url": "https://www.nomisweb.co.uk/api/v01/dataset/NM_2059_1.data.csv?geography=E07000179&measures=20100",
     "retrieved_at": "2026-09-30"
+  },
+  "as_of_iso": "installations to 2026-09-30",
+  "parish_extract": {
+    "supplied_by": "MCS (Microgeneration Certification Scheme), directly to Tom under a data sharing agreement (free of charge, volunteer project)",
+    "received_at": "2026-12-17",
+    "cutoff": "installations to the date of the extract, received 2026-12-17; latest installation recorded October 2026",
+    "latest_year": 2026,
+    "content": "Monthly counts of MCS-certified installations per parish, 2009-2026, for solar PV and heat pumps, for Cholsey and its eight comparators. Aggregate counts only: no addresses or customer details. Files committed unchanged under parishes/<technology>/<parish>.csv; years with no installations are omitted by MCS and read as zero.",
+    "licence": "Supplied by MCS under a data sharing agreement; Tom authorised committing the aggregate counts to the public repository (2026-12-17). Record the agreement's terms here when received.",
+    "to_confirm_with_mcs": [
+      "How installations are assigned to a parish (postcode lookup? which parish boundary vintage?)",
+      "Whether 'Heat Pump' means air source only (assumed, to match the England and district series) or all heat pump types",
+      "Whether decommissioned installations are removed from counts",
+      "The exact extract date"
+    ],
+    "checks": "Every row and column total checks out in all 18 files; for every year the eight South Oxfordshire parishes' counts never exceed the district's (tests/unit/test_metrics_mcs.py)."
+  },
+  "england_export": {
+    "retrieved_by": "Tom, from the public MCS Data Dashboard (England)",
+    "retrieved_at": "2026-12-17T20:56:17Z",
+    "cutoff": "installations to the date of the export, 2026-12-17",
+    "files": {
+      "england/solar_pv/yearly_installation_timeline.csv": "England solar PV installations per year, 2009-2026.",
+      "england/heat_pump/yearly_installation_timeline.csv": "England air source heat pump installations per year, 2009-2026.",
+      "england/yearly_installation_timeline_all_technologies.csv": "England, all MCS technologies combined (reference only, not used).",
+      "england/installation_uptake_all_technologies.csv": "England total installations and MCS's own % of households, all technologies combined (2,009,912; 8.32%), reference only: it mixes technologies and uses MCS's own household denominator."
+    }
   }
 }

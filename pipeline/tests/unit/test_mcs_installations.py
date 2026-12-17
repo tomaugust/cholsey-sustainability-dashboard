@@ -11,9 +11,15 @@ from __future__ import annotations
 import pytest
 
 from cholsey_pipeline.fetch.mcs_installations import (
+    cumulative_by_year,
+    england_timeline_file,
     load_area_uptake,
+    load_parish_yearly,
+    load_yearly_counts,
     load_yearly_timeline,
+    parish_slug,
     parse_area_uptake_csv,
+    parse_parish_monthly_csv,
     parse_yearly_timeline_csv,
 )
 
@@ -94,3 +100,85 @@ class TestLoadRealCommittedData:
         assert sum(r.installations_total for r in timeline) == pytest.approx(
             uptake.installations_total, abs=10
         )
+
+
+# --- P3.11: parish monthly files and England series ---
+
+_GOOD = (
+    "Year,Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec,Total\n"
+    "2020,1,0,0,0,0,0,0,0,0,0,0,0,1\n"
+    "2021,0,0,2,0,0,0,0,0,0,0,0,1,3\n"
+    "TOTAL,1,0,2,0,0,0,0,0,0,0,0,1,4\n"
+)
+
+
+class TestParishMonthly:
+    def test_parses_yearly_totals(self) -> None:
+        assert parse_parish_monthly_csv(_GOOD) == {2020: 1, 2021: 3}
+
+    def test_accepts_a_byte_order_mark(self) -> None:
+        assert parse_parish_monthly_csv("\ufeff" + _GOOD) == {2020: 1, 2021: 3}
+
+    def test_rejects_a_row_whose_months_do_not_add_up(self) -> None:
+        with pytest.raises(ValueError, match="months sum"):
+            parse_parish_monthly_csv(
+                _GOOD.replace("2021,0,0,2,0,0,0,0,0,0,0,0,1,3", "2021,0,0,2,0,0,0,0,0,0,0,0,1,4")
+            )
+
+    def test_rejects_a_column_that_does_not_match_the_total_row(self) -> None:
+        with pytest.raises(ValueError, match="does not add up"):
+            parse_parish_monthly_csv(_GOOD.replace("TOTAL,1,0,2", "TOTAL,1,1,2"))
+
+    def test_rejects_a_missing_total_row(self) -> None:
+        with pytest.raises(ValueError, match="TOTAL row"):
+            parse_parish_monthly_csv("\n".join(_GOOD.splitlines()[:-1]))
+
+    def test_rejects_negative_counts(self) -> None:
+        bad = _GOOD.replace("2020,1,0,0,0,0,0,0,0,0,0,0,0,1", "2020,-1,2,0,0,0,0,0,0,0,0,0,0,1")
+        with pytest.raises(ValueError):
+            parse_parish_monthly_csv(bad)
+
+    def test_slug(self) -> None:
+        assert parish_slug("Brightwell-cum-Sotwell") == "brightwell-cum-sotwell"
+        assert parish_slug("Aston Tirrold") == "aston-tirrold"
+
+
+class TestRealCommittedFiles:
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "Aldworth",
+            "Aston Tirrold",
+            "Brightwell-cum-Sotwell",
+            "Cholsey",
+            "Crowmarsh",
+            "Moulsford",
+            "South Moreton",
+            "South Stoke",
+            "Wallingford",
+        ],
+    )
+    @pytest.mark.parametrize("technology", ["solar_pv", "heat_pump"])
+    def test_every_parish_file_loads_and_checks_out(self, technology, name) -> None:
+        yearly = load_parish_yearly(technology, name)
+        assert yearly and all(n >= 0 for n in yearly.values())
+        assert min(yearly) >= 2009
+
+    def test_real_totals(self) -> None:
+        assert sum(load_parish_yearly("solar_pv", "Cholsey").values()) == 193
+        assert sum(load_parish_yearly("heat_pump", "Cholsey").values()) == 50
+
+    def test_england_totals_match_mcs_all_technology_total_order_of_magnitude(self) -> None:
+        solar = sum(load_yearly_counts(england_timeline_file("solar_pv")).values())
+        heat = sum(load_yearly_counts(england_timeline_file("heat_pump")).values())
+        assert solar > 1_000_000 and 200_000 < heat < 400_000
+
+
+def test_cumulative_by_year() -> None:
+    assert cumulative_by_year({2010: 2, 2012: 1}, 2010, 2013) == {
+        2010: 2,
+        2011: 2,
+        2012: 3,
+        2013: 3,
+    }
+    assert cumulative_by_year({2008: 4, 2010: 1}, 2009, 2010) == {2009: 4, 2010: 5}

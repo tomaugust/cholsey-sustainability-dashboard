@@ -22,12 +22,9 @@ Each check also only covers Cholsey's SUBJECT row for its LATEST year --
 it would not have caught the real 2010-2014 LSOA-code-mismatch bug this
 same review found (see ADR-0011's addendum and `build_metrics_csv.py`'s
 `_build_energy_rows_for_fuel`), since that only affects earlier years.
-And three of the six metrics (canopy, heat_pump, solar_pv) involve no
-arithmetic at all -- they only confirm a raw field is passed through
-unchanged, which would not have caught the MCS `method` mislabeling bug
-this review also found (see `metrics/mcs.py`): the %-value itself was
-unaffected by that bug, only its method label was wrong, and a value-only
-golden check can't see a label-only bug.
+And one of the six metrics (canopy) involves no arithmetic at all -- it
+only confirms a raw field is passed through unchanged. A value-only golden
+check also cannot see a label-only bug such as a wrong `method` string.
 
 ## Canopy (10.4%)
 
@@ -120,20 +117,20 @@ Same three LSOAs, same weights, from the real 2024 LSOA-level gas sheet
                         = 19179347.43427491
     mean = 19179347.43427491 / 1743.4493400000001 = 11000.805698360531
 
-## Heat pump uptake (2.73 %_of_dwellings)
+## Heat pump uptake (2.8058... %_of_dwellings, 2026)
 
-MCS's own committed export
-(`fetch/reference_data/mcs_installations/south_oxfordshire/heat_pump
-/installation_uptake.csv`): "South Oxfordshire,1677,2.73%". Per ADR-0007,
-Cholsey's subject row applies South Oxfordshire's own rate unchanged (no
-arithmetic -- the uniform-rate assumption makes the %-of-dwellings value
-itself scale-invariant). Golden check: the committed CSV's own percentage
-is what ends up in `metrics.csv`, unchanged by any later step.
+Rebuilt in P3.11 (ADR-0019) on MCS's parish-level data. Cholsey's committed
+file (`.../mcs_installations/parishes/heat_pump/cholsey.csv`) ends with the
+row `TOTAL,...,50`: 50 certified installations cumulative to 2026. Cholsey's
+household count is 1,782 (Census 2021, the 13 Output Areas that best fit the
+parish; same figure as P1.6's `population_denominators.csv`). Hand
+calculation: 50 / 1,782 * 100 = 2.8058361391694726. This replaces the old
+golden value 2.73, which was South Oxfordshire's rate copied onto Cholsey.
 
-## Solar PV uptake (10.08 %_of_dwellings)
+## Solar PV uptake (10.8305... %_of_dwellings, 2026)
 
-Same pattern, `.../solar_pv/installation_uptake.csv`:
-"South Oxfordshire,6198,10.08%".
+`.../parishes/solar_pv/cholsey.csv` ends with `TOTAL,...,193`.
+193 / 1,782 * 100 = 10.830527497194165.
 """
 
 from __future__ import annotations
@@ -143,8 +140,8 @@ GOLDEN_VALUES: dict[str, float] = {
     "greenspace": 19.550428610354274,
     "electricity": 3682.271410334187,
     "gas": 11000.805698360531,
-    "heat_pump": 2.73,
-    "solar_pv": 10.08,
+    "heat_pump": 2.8058361391694726,
+    "solar_pv": 10.830527497194165,
 }
 """Cholsey's (area_code E04012474, area_role "subject") golden value per
 metric_id, hand-worked above. `test_golden_values.py` compares each one

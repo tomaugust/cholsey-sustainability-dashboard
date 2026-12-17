@@ -1,6 +1,6 @@
 # 0007. MCS installation data access investigation (P2.7, plan risk R1)
 
-- **Status:** Accepted — Tom answered Q-011 (STATUS.md, 2026-09-30): he manually retrieved the real MCS Data Dashboard export for South Oxfordshire (heat pump and solar PV), committed as reference data. This is closest to this ADR's Option 1 (coarser-than-parish resolution, flagged), but with the dashboard's own real, current MCS-certified figures rather than DESNZ's coarser/stale BUS ad-hoc releases.
+- **Status:** Accepted — Tom answered Q-011 (STATUS.md, 2026-09-30): he manually retrieved the real MCS Data Dashboard export for South Oxfordshire (heat pump and solar PV), committed as reference data. This is closest to this ADR's Option 1 (coarser-than-parish resolution, flagged), but with the dashboard's own real, current MCS-certified figures rather than DESNZ's coarser/stale BUS ad-hoc releases. **Resolution superseded in part by ADR-0019 (2026-12-17):** MCS later supplied parish-level data, replacing the district-rate estimate.
 - **Date:** 2026-09-30 (investigation); 2026-09-30 (answered and actioned)
 - **Deciders:** Phase 2 (P2.7) investigation; decision by Tom (Q-011)
 - **Related:** P2.7, P3.5; development-plan.md §3 Phase 2/3, §6 risk R1; `config/sources.yaml`'s `mcs_installations` entry; `fetch/mcs_installations.py`, `fetch/reference_data/mcs_installations/`, `metrics/mcs.py`; spec §3 metrics 5–6, §4 Data Sources

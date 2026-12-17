@@ -22,6 +22,7 @@ from cholsey_pipeline.validate.data_quality import (
     build_completeness_matrix,
     check_completeness,
     load_dq_exceptions,
+    validate_cumulative_non_decreasing,
     validate_ranges,
     validate_yoy_change,
 )
@@ -182,8 +183,9 @@ class TestCheckCompleteness:
 
     def test_real_metrics_csv_without_exceptions_shows_every_real_gap(self) -> None:
         """Confirms the exceptions list is doing real work above -- without
-        it, Aldworth's real canopy gap AND the 18 real MCS comparator/
-        national gaps (ADR-0007) should show up as violations."""
+        it, Aldworth's real canopy gap should show up as a violation. (The
+        18 MCS comparator/national gaps this test used to count were
+        closed in P3.11, when MCS supplied parish and England data.)"""
         from cholsey_pipeline.registry import load_geography
 
         df = pd.read_csv(METRICS_CSV_PATH)
@@ -192,7 +194,7 @@ class TestCheckCompleteness:
         built_metric_ids = sorted(df["metric_id"].unique())
 
         gaps = check_completeness(df, built_metric_ids, area_codes, exceptions=None)
-        assert len(gaps) == 19
+        assert len(gaps) == 1
         assert any("E04001147/canopy" in g for g in gaps)
 
 
@@ -221,3 +223,59 @@ class TestLoadDqExceptions:
     def test_real_file_path_constant_points_at_config_dir(self) -> None:
         assert DQ_EXCEPTIONS_PATH.name == "dq_exceptions.yaml"
         assert DQ_EXCEPTIONS_PATH.exists()
+
+
+class TestCumulativeNonDecreasing:
+    METRICS = {"m": {"cumulative": True}, "other": {}}
+
+    def test_rising_series_passes(self) -> None:
+        df = pd.DataFrame(
+            {
+                "metric_id": ["m"] * 3,
+                "area_code": ["a"] * 3,
+                "year": [2020, 2021, 2022],
+                "value": [1.0, 1.0, 2.5],
+            }
+        )
+        assert validate_cumulative_non_decreasing(df, self.METRICS) == []
+
+    def test_a_fall_is_reported(self) -> None:
+        df = pd.DataFrame(
+            {
+                "metric_id": ["m"] * 3,
+                "area_code": ["a"] * 3,
+                "year": [2020, 2021, 2022],
+                "value": [1.0, 3.0, 2.0],
+            }
+        )
+        problems = validate_cumulative_non_decreasing(df, self.METRICS)
+        assert len(problems) == 1 and "2022" in problems[0]
+
+    def test_non_cumulative_metrics_are_ignored(self) -> None:
+        df = pd.DataFrame(
+            {
+                "metric_id": ["other"] * 2,
+                "area_code": ["a"] * 2,
+                "year": [2020, 2021],
+                "value": [5.0, 1.0],
+            }
+        )
+        assert validate_cumulative_non_decreasing(df, self.METRICS) == []
+
+    def test_cumulative_metrics_are_skipped_by_the_relative_yoy_check(self) -> None:
+        df = pd.DataFrame(
+            {
+                "metric_id": ["m"] * 2,
+                "area_code": ["a"] * 2,
+                "year": [2020, 2021],
+                "value": [1.0, 3.0],
+            }
+        )
+        metrics = {"m": {"cumulative": True, "max_yoy_change_pct": 10}}
+        assert validate_yoy_change(df, metrics) == []
+
+    def test_real_committed_mcs_series_never_fall(self) -> None:
+        df = pd.read_csv(METRICS_CSV_PATH)
+        from cholsey_pipeline.registry import load_metrics
+
+        assert validate_cumulative_non_decreasing(df, load_metrics()) == []

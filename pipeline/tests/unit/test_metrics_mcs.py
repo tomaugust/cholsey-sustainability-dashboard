@@ -1,112 +1,130 @@
-"""Tests for cholsey_pipeline.metrics.mcs (P3.5, metrics 5-6).
+"""Tests for cholsey_pipeline.metrics.mcs (P3.5, rebuilt in P3.11, ADR-0019).
 
-Uses real committed MCS reference data (South Oxfordshire, retrieved by
-Tom 2026-09-30) and real Census 2021 household counts (South Oxfordshire
-61,497 live-verified via nomis; Cholsey 1,782, already committed in
-P1.6's population_denominators.csv) -- not synthetic data.
+Uses the real committed MCS reference data (Cholsey's parish files supplied
+by MCS, the South Oxfordshire and England dashboard exports) and the real
+Census 2021 household counts committed in oa_households_all_parishes.json.
 """
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
-from cholsey_pipeline.fetch.mcs_installations import AreaUptakeRecord
-from cholsey_pipeline.metrics.mcs import (
-    CHOLSEY_PARISH_CODE,
-    SOUTH_OXFORDSHIRE_CODE,
-    SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-    compute_district_uptake_row,
-    compute_subject_uptake_row,
+from cholsey_pipeline.fetch.mcs_installations import (
+    district_timeline_file,
+    england_timeline_file,
+    load_parish_yearly,
+    load_yearly_counts,
 )
+from cholsey_pipeline.metrics.mcs import compute_uptake_series
+from cholsey_pipeline.registry import REPO_ROOT
 
-CHOLSEY_HOUSEHOLDS_CENSUS2021 = 1782
-
-REAL_HEAT_PUMP_UPTAKE = AreaUptakeRecord(
-    technology="heat_pump",
-    area_name="South Oxfordshire",
-    installations_total=1677,
-    pct_of_households=2.73,
-)
-REAL_SOLAR_PV_UPTAKE = AreaUptakeRecord(
-    technology="solar_pv",
-    area_name="South Oxfordshire",
-    installations_total=6198,
-    pct_of_households=10.08,
+HOUSEHOLDS = json.loads(
+    (
+        REPO_ROOT
+        / "pipeline/src/cholsey_pipeline/geography/reference_data/oa_households_all_parishes.json"
+    ).read_text(encoding="utf-8")
 )
 
 
-class TestComputeSubjectUptakeRow:
-    def test_real_heat_pump_values(self) -> None:
-        row = compute_subject_uptake_row(
-            REAL_HEAT_PUMP_UPTAKE,
-            SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-            CHOLSEY_HOUSEHOLDS_CENSUS2021,
-            year=2026,
+def _series(technology, name, code, role, yearly, households, last_year=2026):
+    return compute_uptake_series(
+        technology=technology,
+        area_code=code,
+        area_name=name,
+        area_role=role,
+        yearly_installations=yearly,
+        households=households,
+        first_year=2009,
+        last_year=last_year,
+        geography_used="test geography",
+        flag="none",
+        flag_note="",
+        last_year_cutoff="to 2026-12-17",
+    )
+
+
+class TestComputeUptakeSeries:
+    def test_cholsey_solar_matches_hand_computation(self) -> None:
+        yearly = load_parish_yearly("solar_pv", "Cholsey")
+        rows = _series("solar_pv", "Cholsey", "E04012474", "subject", yearly, 1782)
+        by_year = {r.year: r for r in rows}
+        assert by_year[2026].cumulative_installations == 193
+        assert by_year[2026].value == pytest.approx(193 / 1782 * 100)
+        # 2009: 2 installs, 2010: 4 more
+        assert by_year[2009].cumulative_installations == 2
+        assert by_year[2010].cumulative_installations == 6
+        assert [r.year for r in rows] == list(range(2009, 2027))
+
+    def test_years_with_no_installs_carry_the_running_total(self) -> None:
+        rows = _series("heat_pump", "X", "E1", "comparator", {2011: 1, 2013: 1}, 100)
+        by_year = {r.year: r.cumulative_installations for r in rows}
+        assert by_year[2010] == 0 and by_year[2011] == 1 and by_year[2012] == 1
+        assert by_year[2013] == 2
+
+    def test_series_never_decreases(self) -> None:
+        rows = _series("solar_pv", "X", "E1", "comparator", {2012: 3, 2020: 9}, 500)
+        values = [r.value for r in rows]
+        assert values == sorted(values)
+
+    def test_only_the_last_year_is_marked_part_year(self) -> None:
+        rows = _series("solar_pv", "X", "E1", "comparator", {2012: 3}, 500)
+        assert "part year" in rows[-1].geography_used
+        assert all("part year" not in r.geography_used for r in rows[:-1])
+
+    def test_rejects_non_positive_households(self) -> None:
+        with pytest.raises(ValueError, match="households"):
+            _series("solar_pv", "X", "E1", "comparator", {2012: 3}, 0)
+
+    def test_installations_before_the_first_year_are_not_lost(self) -> None:
+        rows = compute_uptake_series(
+            technology="solar_pv",
+            area_code="E1",
+            area_name="X",
+            area_role="comparator",
+            yearly_installations={2008: 5, 2010: 1},
+            households=100,
+            first_year=2009,
+            last_year=2010,
+            geography_used="g",
+            flag="none",
+            flag_note="",
+            last_year_cutoff="c",
         )
-        assert row.area_code == CHOLSEY_PARISH_CODE
-        assert row.area_name == "Cholsey"
-        assert row.area_role == "subject"
-        assert row.metric_id == "heat_pump"
-        assert row.unit == "%_of_dwellings"
-        assert row.value == 2.73
-        # PR review finding (2026-10-03): this used to be "address_weighted",
-        # which wrongly implied the %_of_dwellings value itself was computed
-        # by address-weighting -- it's a direct, unchanged copy of South
-        # Oxfordshire's own rate; only estimated_installations (below) is
-        # address-weighted, and it isn't part of the exported schema.
-        assert row.method == "direct"
-        assert row.flag == "parish_estimate"
-        assert row.estimated_installations == pytest.approx(48.594468022830384, rel=1e-9)
-
-    def test_real_solar_pv_values(self) -> None:
-        row = compute_subject_uptake_row(
-            REAL_SOLAR_PV_UPTAKE,
-            SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-            CHOLSEY_HOUSEHOLDS_CENSUS2021,
-            year=2026,
-        )
-        assert row.metric_id == "solar_pv"
-        assert row.value == 10.08
-        assert row.estimated_installations == pytest.approx(179.59959022391337, rel=1e-9)
-
-    def test_always_flagged_parish_estimate(self) -> None:
-        """The district's rate is applied uniformly to the parish -- an
-        estimate, never a direct parish-level measurement (CLAUDE.md's
-        "flag estimates" rule)."""
-        row = compute_subject_uptake_row(
-            REAL_HEAT_PUMP_UPTAKE,
-            SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-            CHOLSEY_HOUSEHOLDS_CENSUS2021,
-            year=2026,
-        )
-        assert row.flag == "parish_estimate"
-        assert row.flag_note != ""
-
-    def test_value_equals_district_pct_unchanged(self) -> None:
-        """Scale-invariant under the uniform-rate assumption -- the value
-        is South Oxfordshire's own percentage, not reweighted."""
-        row = compute_subject_uptake_row(
-            REAL_SOLAR_PV_UPTAKE,
-            SOUTH_OXFORDSHIRE_HOUSEHOLDS_CENSUS2021,
-            CHOLSEY_HOUSEHOLDS_CENSUS2021,
-            year=2026,
-        )
-        assert row.value == REAL_SOLAR_PV_UPTAKE.pct_of_households
+        assert [r.cumulative_installations for r in rows] == [5, 6]
 
 
-class TestComputeDistrictUptakeRow:
-    def test_real_heat_pump_values(self) -> None:
-        row = compute_district_uptake_row(REAL_HEAT_PUMP_UPTAKE, year=2026)
-        assert row.area_code == SOUTH_OXFORDSHIRE_CODE
-        assert row.area_name == "South Oxfordshire"
-        assert row.area_role == "district"
-        assert row.value == 2.73
-        assert row.estimated_installations == 1677.0
+class TestRealSeriesAgree:
+    def test_district_series_reproduces_mcs_own_rate_for_2026(self) -> None:
+        # MCS's own dashboard shows South Oxfordshire at 10.08% (solar) and 2.73%
+        # (heat pumps) for the same snapshot; our cumulative / Census households
+        # must agree to the published two decimals.
+        hh = HOUSEHOLDS["district"]["households"]
+        for technology, expected in (("solar_pv", 10.08), ("heat_pump", 2.73)):
+            yearly = load_yearly_counts(district_timeline_file(technology))
+            rows = _series(technology, "South Oxfordshire", "E07000179", "district", yearly, hh)
+            assert round(rows[-1].value, 2) == pytest.approx(expected, abs=0.011)
 
-    def test_method_is_direct_not_estimated(self) -> None:
-        """South Oxfordshire IS the district -- no apportionment, unlike
-        the subject row."""
-        row = compute_district_uptake_row(REAL_SOLAR_PV_UPTAKE, year=2026)
-        assert row.method == "direct"
-        assert row.flag == "none"
-        assert row.flag_note == ""
+    def test_england_totals_are_in_a_plausible_range(self) -> None:
+        hh = HOUSEHOLDS["england"]["households"]
+        yearly = load_yearly_counts(england_timeline_file("solar_pv"))
+        rows = _series("solar_pv", "England", "E92000001", "national", yearly, hh)
+        assert 4 < rows[-1].value < 12  # percent of households
+
+    def test_parishes_in_south_oxfordshire_never_exceed_the_district_in_any_year(self) -> None:
+        names = [
+            "Cholsey",
+            "Wallingford",
+            "Moulsford",
+            "South Stoke",
+            "Brightwell-cum-Sotwell",
+            "Aston Tirrold",
+            "Crowmarsh",
+            "South Moreton",
+        ]  # Aldworth is in West Berkshire, outside the district
+        for technology in ("solar_pv", "heat_pump"):
+            district = load_yearly_counts(district_timeline_file(technology))
+            for year in range(2009, 2027):
+                total = sum(load_parish_yearly(technology, n).get(year, 0) for n in names)
+                assert total <= district.get(year, 0), (technology, year)
