@@ -1,7 +1,7 @@
 # 2026-12-17 — MCS parish and England data into metrics 5 and 6 (P3.11)
 
 - **Phase / tasks:** P3.11 (follow-up to Phase 3's P3.5), ADR-0019
-- **Branch / PR:** `p3-11-mcs-parish-data` → `main`
+- **Branch / PR:** `p3-11-mcs-parish-data` → `main`, PR #9 (squash-merged; Pages deploy succeeded)
 - **Agent / person:** Claude Code agent, live session with Tom
 
 ## Done
