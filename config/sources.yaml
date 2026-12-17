@@ -220,9 +220,9 @@ sources:
     name: "MCS Data Dashboard / installation data"
     publisher: "MCS (Microgeneration Certification Scheme)"
     url: "https://mcscertified.com/low-carbon-landscapes/mcs-data-dashboard/"
-    resolution: "parish (monthly counts supplied by MCS for Cholsey and its 8 comparators), local authority (South Oxfordshire) and England (yearly timelines exported from the public MCS Data Dashboard)"
-    cadence: "continuously updated by MCS; this project holds manual snapshots (parish extract and England export 2026-12-17, South Oxfordshire 2026-09-30), refreshed by hand when wanted. There is no bulk API."
-    format: "CSV: per-parish monthly counts (supplied by MCS) and dashboard per-chart yearly exports, committed as reference data"
+    resolution: "parish (counts supplied by MCS for Cholsey and its 8 comparators; yearly totals committed), local authority (South Oxfordshire) and England (yearly timelines exported from the public MCS Data Dashboard)"
+    cadence: "continuously updated by MCS; this project holds manual snapshots (parish extract and England export 2026-12-17, South Oxfordshire 2026-12-17), refreshed by hand when wanted. There is no bulk API."
+    format: "CSV: per-parish yearly totals (supplied by MCS as monthly counts) and dashboard per-chart yearly exports, committed as reference data"
     licence: "MCS publishes its dashboard data openly (Q-013, 2026-10-03). The parish extract was supplied by MCS directly to the project lead under a data sharing agreement, free of charge; aggregate counts only, committed to the public repository with the project lead's authorisation (P3.11, ADR-0019)."
     attribution_text: "Data from the MCS Data Dashboard (Microgeneration Certification Scheme)."
     notes: >

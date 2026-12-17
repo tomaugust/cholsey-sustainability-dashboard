@@ -84,7 +84,7 @@ A heat pump heats a home by moving heat from the air or ground outside. It uses 
 
 This shows the share of homes with a heat pump installed by a certified installer. A higher share is better, because heat pumps are the main way to stop heating homes with gas.
 
-The source only counts installations certified under the MCS scheme. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes, where a few installations make a big difference.
+The source only counts air source heat pumps certified under the MCS scheme. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes, where a few installations make a big difference.
 
 ### Opportunities
 

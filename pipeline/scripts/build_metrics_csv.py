@@ -786,6 +786,7 @@ def _build_mcs_rows(geography: dict[str, dict], sources: dict[str, dict]) -> lis
     provenance = json.loads((REFERENCE_DATA_DIR / "_provenance.json").read_text(encoding="utf-8"))
     parish_prov = provenance["parish_extract"]
     england_prov = provenance["england_export"]
+    district_prov = provenance["district_export"]
     households = json.loads(HOUSEHOLDS_ALL_PATH.read_text(encoding="utf-8"))
 
     def iso(day_or_time: str) -> str:
@@ -812,11 +813,6 @@ def _build_mcs_rows(geography: dict[str, dict], sources: dict[str, dict]) -> lis
             if role in ("subject", "comparator"):
                 info = households["parishes"][code]
                 flag_note = parish_note
-                if technology == "heat_pump":
-                    flag_note += (
-                        " Heat pump type is as supplied by MCS; assumed to be air source, "
-                        "matching the England and district series."
-                    )
                 series.append(
                     (
                         compute_uptake_series(
@@ -863,10 +859,10 @@ def _build_mcs_rows(geography: dict[str, dict], sources: dict[str, dict]) -> lis
                             ),
                             flag="none",
                             flag_note="",
-                            last_year_cutoff=provenance["as_of_iso"],
+                            last_year_cutoff=district_prov["cutoff"],
                         ),
                         sha(district_timeline_file(technology)),
-                        iso(provenance["retrieved_at"]),
+                        iso(district_prov["retrieved_at"]),
                     )
                 )
             elif role == "national":

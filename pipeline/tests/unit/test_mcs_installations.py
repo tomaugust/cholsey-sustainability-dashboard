@@ -11,42 +11,44 @@ from __future__ import annotations
 import pytest
 
 from cholsey_pipeline.fetch.mcs_installations import (
+    REFERENCE_DATA_DIR,
     cumulative_by_year,
     england_timeline_file,
-    load_area_uptake,
     load_parish_yearly,
     load_yearly_counts,
     load_yearly_timeline,
     parish_slug,
-    parse_area_uptake_csv,
+    parse_all_technology_uptake_csv,
     parse_parish_monthly_csv,
+    parse_parish_yearly_csv,
     parse_yearly_timeline_csv,
 )
 
 
-class TestParseAreaUptakeCsv:
-    def test_real_heat_pump_values(self) -> None:
-        csv_text = (
+class TestParseAllTechnologyUptakeCsv:
+    def test_real_south_oxfordshire_export(self) -> None:
+        text = (
             "Local Authority,MCS Certified Installations Total,"
             "% of Households with Installations,\n"
-            "South Oxfordshire,1677,2.73%,\n"
+            "South Oxfordshire,8204,13.34%,\n"
         )
-        record = parse_area_uptake_csv(csv_text, "heat_pump")
-        assert record.technology == "heat_pump"
-        assert record.area_name == "South Oxfordshire"
-        assert record.installations_total == 1677
-        assert record.pct_of_households == 2.73
+        assert parse_all_technology_uptake_csv(text) == ("South Oxfordshire", 8204, 13.34)
+
+    def test_england_export_uses_a_country_column(self) -> None:
+        text = (
+            "Country,MCS Certified Installations Total,% of Households with Installations,\n"
+            "England,2009912,8.32%,\n"
+        )
+        assert parse_all_technology_uptake_csv(text) == ("England", 2009912, 8.32)
 
     def test_wrong_row_count_raises(self) -> None:
-        csv_text = (
+        text = (
             "Local Authority,MCS Certified Installations Total,"
             "% of Households with Installations,\n"
+            "A,1,1%,\nB,2,2%,\n"
         )
-        try:
-            parse_area_uptake_csv(csv_text, "heat_pump")
-            raise AssertionError("expected ValueError")
-        except ValueError as e:
-            assert "expected exactly 1" in str(e)
+        with pytest.raises(ValueError, match="exactly 1"):
+            parse_all_technology_uptake_csv(text)
 
 
 class TestParseYearlyTimelineCsv:
@@ -63,43 +65,23 @@ class TestParseYearlyTimelineCsv:
 
 
 class TestLoadRealCommittedData:
-    def test_heat_pump_uptake_real_values(self) -> None:
-        record = load_area_uptake("heat_pump")
-        assert record.area_name == "South Oxfordshire"
-        assert record.installations_total == 1677
-        assert record.pct_of_households == 2.73
-
-    def test_solar_pv_uptake_real_values(self) -> None:
-        record = load_area_uptake("solar_pv")
-        assert record.area_name == "South Oxfordshire"
-        assert record.installations_total == 6198
-        assert record.pct_of_households == 10.08
-
-    def test_heat_pump_yearly_timeline_sums_to_cumulative_total(self) -> None:
-        """The dashboard's cumulative total (installation_uptake.csv)
-        should equal the sum of every year's installs
-        (yearly_installation_timeline.csv) -- a real internal-consistency
-        check on the committed data, not just that parsing doesn't
-        crash."""
-        timeline = load_yearly_timeline("heat_pump")
-        uptake = load_area_uptake("heat_pump")
-        assert sum(r.installations_total for r in timeline) == uptake.installations_total
-
-    def test_solar_pv_yearly_timeline_approximately_matches_cumulative_total(self) -> None:
-        """Real finding: solar PV's two chart exports (timeline and
-        uptake) were captured 5 seconds apart during Tom's manual
-        dashboard session and disagree by 4 installs (6,202 vs 6,198,
-        ~0.06%) -- the MCS dashboard is "near-real-time" per its own
-        documentation, so a new install can land between two chart
-        exports in the same session. Heat pump's exports matched exactly
-        (fewer installs per minute for that technology), so this isn't a
-        parsing bug -- a small tolerance here reflects that real-world
-        data, not a looser correctness bar."""
-        timeline = load_yearly_timeline("solar_pv")
-        uptake = load_area_uptake("solar_pv")
-        assert sum(r.installations_total for r in timeline) == pytest.approx(
-            uptake.installations_total, abs=10
+    def test_district_yearly_timelines_add_up_to_mcs_combined_total(self) -> None:
+        """MCS's all-technology district total (8,204) should equal solar PV
+        plus air source heat pump installs summed over every year. The two
+        exports were taken seconds apart on a near-real-time dashboard, so a
+        few installs can land in between (here 9): hence a small tolerance."""
+        total = sum(
+            sum(r.installations_total for r in load_yearly_timeline(t))
+            for t in ("solar_pv", "heat_pump")
         )
+        path = REFERENCE_DATA_DIR / "south_oxfordshire" / "installation_uptake_all_technologies.csv"
+        _, mcs_total, _ = parse_all_technology_uptake_csv(path.read_text(encoding="utf-8"))
+        assert total == pytest.approx(mcs_total, abs=15)
+
+    def test_yearly_timelines_cover_2009_to_2026(self) -> None:
+        for technology in ("solar_pv", "heat_pump"):
+            years = [r.year for r in load_yearly_timeline(technology)]
+            assert years == list(range(2009, 2027))
 
 
 # --- P3.11: parish monthly files and England series ---
@@ -141,6 +123,17 @@ class TestParishMonthly:
     def test_slug(self) -> None:
         assert parish_slug("Brightwell-cum-Sotwell") == "brightwell-cum-sotwell"
         assert parish_slug("Aston Tirrold") == "aston-tirrold"
+
+
+class TestParishYearly:
+    def test_parses_year_total_pairs(self) -> None:
+        assert parse_parish_yearly_csv("Year,Total\n2020,1\n2021,3\n") == {2020: 1, 2021: 3}
+
+    def test_rejects_duplicates_and_negatives(self) -> None:
+        with pytest.raises(ValueError, match="duplicate"):
+            parse_parish_yearly_csv("Year,Total\n2020,1\n2020,2\n")
+        with pytest.raises(ValueError, match="negative"):
+            parse_parish_yearly_csv("Year,Total\n2020,-1\n")
 
 
 class TestRealCommittedFiles:

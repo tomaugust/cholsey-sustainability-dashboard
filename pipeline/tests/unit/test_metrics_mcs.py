@@ -96,15 +96,29 @@ class TestComputeUptakeSeries:
 
 
 class TestRealSeriesAgree:
-    def test_district_series_reproduces_mcs_own_rate_for_2026(self) -> None:
-        # MCS's own dashboard shows South Oxfordshire at 10.08% (solar) and 2.73%
-        # (heat pumps) for the same snapshot; our cumulative / Census households
-        # must agree to the published two decimals.
+    def test_district_solar_plus_heat_pump_agrees_with_mcs_own_combined_rate(self) -> None:
+        # MCS's own export for South Oxfordshire (taken at the same time as the
+        # yearly timelines) gives all-technology installations and a rate:
+        # 8,204 and 13.34% of households. Our two series are solar PV and air
+        # source heat pumps, the only technologies it covers, so their sum over
+        # Census 2021 households must agree (a handful of installs can land
+        # between MCS's own two exports, so allow a small drift).
         hh = HOUSEHOLDS["district"]["households"]
-        for technology, expected in (("solar_pv", 10.08), ("heat_pump", 2.73)):
-            yearly = load_yearly_counts(district_timeline_file(technology))
-            rows = _series(technology, "South Oxfordshire", "E07000179", "district", yearly, hh)
-            assert round(rows[-1].value, 2) == pytest.approx(expected, abs=0.011)
+        total = sum(
+            load_yearly_counts(district_timeline_file(t)).get(y, 0)
+            for t in ("solar_pv", "heat_pump")
+            for y in range(2009, 2027)
+        )
+        mcs_total, mcs_rate = 8204, 13.34
+        assert abs(total - mcs_total) <= 15
+        assert total / hh * 100 == pytest.approx(mcs_rate, abs=0.05)
+
+    def test_england_solar_plus_heat_pump_agrees_with_mcs_own_total(self) -> None:
+        total = sum(
+            sum(load_yearly_counts(england_timeline_file(t)).values())
+            for t in ("solar_pv", "heat_pump")
+        )
+        assert abs(total - 2_009_912) / 2_009_912 < 0.001
 
     def test_england_totals_are_in_a_plausible_range(self) -> None:
         hh = HOUSEHOLDS["england"]["households"]

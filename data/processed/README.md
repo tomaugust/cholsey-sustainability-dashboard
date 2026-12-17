@@ -77,7 +77,7 @@
 | Aldworth | comparator | 2026 | 13.1579 | %_of_dwellings | parish_estimate |
 | Crowmarsh | comparator | 2026 | 1.92837 | %_of_dwellings | parish_estimate |
 | South Moreton | comparator | 2026 | 3.5461 | %_of_dwellings | parish_estimate |
-| South Oxfordshire | district | 2026 | 2.72696 | %_of_dwellings | none |
+| South Oxfordshire | district | 2026 | 2.87819 | %_of_dwellings | none |
 | England | national | 2026 | 1.17024 | %_of_dwellings | none |
 | Cholsey | subject | 2026 | 2.80584 | %_of_dwellings | parish_estimate |
 
@@ -93,6 +93,6 @@
 | Aldworth | comparator | 2026 | 12.2807 | %_of_dwellings | parish_estimate |
 | Crowmarsh | comparator | 2026 | 14.876 | %_of_dwellings | parish_estimate |
 | South Moreton | comparator | 2026 | 10.6383 | %_of_dwellings | parish_estimate |
-| South Oxfordshire | district | 2026 | 10.085 | %_of_dwellings | none |
+| South Oxfordshire | district | 2026 | 10.4769 | %_of_dwellings | none |
 | England | national | 2026 | 7.41248 | %_of_dwellings | none |
 | Cholsey | subject | 2026 | 10.8305 | %_of_dwellings | parish_estimate |

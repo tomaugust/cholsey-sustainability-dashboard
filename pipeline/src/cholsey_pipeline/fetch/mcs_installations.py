@@ -29,20 +29,6 @@ REFERENCE_DATA_DIR = Path(__file__).resolve().parent / "reference_data" / "mcs_i
 
 
 @dataclass(frozen=True)
-class AreaUptakeRecord:
-    """One area's cumulative MCS-certified installation total and
-    household uptake rate, as of the dashboard's retrieval date."""
-
-    technology: Technology
-    area_name: str
-    installations_total: int
-    pct_of_households: float
-    """Parsed from the dashboard's own '%of Households with
-    Installations' column (e.g. "2.73%" -> 2.73), not recomputed --
-    MCS's own household denominator, not this project's."""
-
-
-@dataclass(frozen=True)
 class YearlyTimelineRecord:
     """One year's MCS-certified installation count for an area/technology."""
 
@@ -55,23 +41,17 @@ def _tech_dir(technology: Technology) -> Path:
     return REFERENCE_DATA_DIR / "south_oxfordshire" / technology
 
 
-def parse_area_uptake_csv(csv_text: str, technology: Technology) -> AreaUptakeRecord:
-    """Parse an `installation_uptake.csv` (one row: Local Authority,
-    MCS Certified Installations Total, % of Households with Installations).
-    Real column order verified against the committed South Oxfordshire
-    files for both technologies, 2026-09-30."""
-    reader = csv.DictReader(csv_text.splitlines())
-    rows = list(reader)
+def parse_all_technology_uptake_csv(csv_text: str) -> tuple[str, int, float]:
+    """Parse a dashboard 'uptake map' export (one area, all technologies
+    combined): returns (area name, installations total, MCS's own % of
+    households). Used only as a cross-check of our own series."""
+    rows = list(csv.DictReader(csv_text.lstrip("\ufeff").splitlines()))
     if len(rows) != 1:
-        raise ValueError(f"expected exactly 1 area row in installation_uptake.csv, got {len(rows)}")
+        raise ValueError(f"expected exactly 1 area row, got {len(rows)}")
     row = rows[0]
-    pct_text = row["% of Households with Installations"].strip().rstrip("%")
-    return AreaUptakeRecord(
-        technology=technology,
-        area_name=row["Local Authority"].strip(),
-        installations_total=int(row["MCS Certified Installations Total"]),
-        pct_of_households=float(pct_text),
-    )
+    area = (row.get("Local Authority") or row.get("Country") or "").strip()
+    pct = float(row["% of Households with Installations"].strip().rstrip("%"))
+    return area, int(row["MCS Certified Installations Total"]), pct
 
 
 def parse_yearly_timeline_csv(csv_text: str, technology: Technology) -> list[YearlyTimelineRecord]:
@@ -89,12 +69,6 @@ def parse_yearly_timeline_csv(csv_text: str, technology: Technology) -> list[Yea
     ]
 
 
-def load_area_uptake(technology: Technology) -> AreaUptakeRecord:
-    """Load South Oxfordshire's committed MCS uptake record for `technology`."""
-    path = _tech_dir(technology) / "installation_uptake.csv"
-    return parse_area_uptake_csv(path.read_text(encoding="utf-8"), technology)
-
-
 def load_yearly_timeline(technology: Technology) -> list[YearlyTimelineRecord]:
     """Load South Oxfordshire's committed yearly MCS installation timeline
     for `technology`."""
@@ -105,10 +79,10 @@ def load_yearly_timeline(technology: Technology) -> list[YearlyTimelineRecord]:
 # --- Parish and England series (P3.11, ADR-0019) ---
 #
 # Parish files were supplied by MCS directly under a data sharing agreement
-# (monthly installation counts per parish and technology, one file each);
-# England yearly timelines were exported by Tom from the public MCS Data
-# Dashboard. Both are committed as reference data (aggregate counts only,
-# no addresses or customer details).
+# (monthly counts per parish and technology); only the yearly totals are
+# committed (scripts/mcs_parish_monthly_to_yearly.py). England and South
+# Oxfordshire yearly timelines were exported by Tom from the public MCS Data
+# Dashboard. All are aggregate counts: no addresses or customer details.
 
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
@@ -162,10 +136,23 @@ def parse_parish_monthly_csv(csv_text: str) -> dict[int, int]:
     return yearly
 
 
+def parse_parish_yearly_csv(csv_text: str) -> dict[int, int]:
+    """Parse a committed parish yearly file (`Year,Total`) into `{year: installations}`."""
+    out: dict[int, int] = {}
+    for row in csv.DictReader(csv_text.lstrip("\ufeff").splitlines()):
+        year, total = int(row["Year"]), int(row["Total"])
+        if year in out:
+            raise ValueError(f"duplicate year {year}")
+        if total < 0:
+            raise ValueError(f"negative count in {year}")
+        out[year] = total
+    return out
+
+
 def load_parish_yearly(technology: Technology, parish_name: str) -> dict[int, int]:
     """A parish's installations per year (absent year = none recorded)."""
     path = parish_file(technology, parish_name)
-    return parse_parish_monthly_csv(path.read_text(encoding="utf-8"))
+    return parse_parish_yearly_csv(path.read_text(encoding="utf-8"))
 
 
 def load_yearly_counts(path: Path) -> dict[int, int]:
