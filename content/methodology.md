@@ -18,7 +18,8 @@ sections:
       - We add up the area of mapped public green space inside each boundary and divide by the number of residents. The map data does not include open countryside or common land, and we leave out allotments, churchyards, cemeteries and golf courses. The result is more likely to be too low than too high.
   - heading: Solar panels and heat pumps
     paragraphs:
-      - The Microgeneration Certification Scheme publishes installation counts for the whole district. We use the district's share of homes with an installation as Cholsey's share, so the Cholsey figure is an estimate and cannot show how Cholsey differs from its neighbours. Parish-level counts for neighbouring parishes and for England are not available from this source.
+      - The Microgeneration Certification Scheme (MCS) counts certified installations. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
+      - The parish counts were supplied by MCS. The household numbers come from small census areas that fit each parish only roughly, so parish figures are estimates, and the smallest parishes are the least reliable. A home with more than one system, or one built since the Census, can push a figure up. The latest year is a part year.
   - heading: How we compare areas
     paragraphs:
       - Each figure is compared with the district and with England using the most recent year available for each. The label reads better, similar or worse, taking into account whether a higher or lower figure is good for that measure. Figures within a small margin of each other count as similar. When the two years differ, the page says so.

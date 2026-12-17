@@ -24,6 +24,8 @@ The site is deployed to GitHub Pages but **deliberately unshared** (ADR-0016): p
 - [ ] Reviewer "S" has reviewed `docs/content-review-pack.md` (regenerate first: `cd web && npm run content:export`)
 - [ ] Feedback applied; every file in `content/` has `status: approved`, `reviewed_by` (role only) and `reviewed_on`; draft notices are gone
 
+- [ ] MCS data sharing agreement's terms recorded in `_provenance.json`, and the open points in Q-017 answered by MCS
+
 ## Launch switches
 
 - [ ] Set `LAUNCHED = true` in `web/src/lib/site.ts` (removes `noindex`)

@@ -38,7 +38,8 @@ jobs:
 
   web:
     name: Web (vitest + astro check + eslint/prettier + playwright)
-    runs-on: ubuntu-latest
+    # Pinned: Playwright's --with-deps installer does not support the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Set up Node

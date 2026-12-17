@@ -10,8 +10,9 @@ Combines:
     Census Day (21 March 2021) OA-level population and household counts
     for Cholsey/Moulsford's 15 relevant OAs, aggregated to parish via
     geography.denominators.sum_by_parish (the same OA->parish best-fit
-    join P1.4/P1.5 use). Comparator-level household/dwelling figures are
-    NOT computed here -- see ADR-0005 and STATUS.md's backlog item.
+    join P1.4/P1.5 use) for population. Households now come from
+  - geography/reference_data/oa_households_all_parishes.json (P3.11, ADR-0019):
+    every parish via OA best fit, plus the district and England.
 
 Run manually to regenerate the CSV (one-off Phase 1 geography build, same
 pattern as build_weights_csv.py -- not wired into `make refresh`):
@@ -40,6 +41,9 @@ OA_LOOKUPS = json.loads(
 )
 OA_CENSUS_COUNTS = json.loads(
     (REFERENCE_DIR / "oa_census_counts_cholsey_area.json").read_text(encoding="utf-8")
+)
+HOUSEHOLDS_ALL = json.loads(
+    (REFERENCE_DIR / "oa_households_all_parishes.json").read_text(encoding="utf-8")
 )
 MID2021 = json.loads((REFERENCE_DIR / "parish_population_mid2021.json").read_text(encoding="utf-8"))
 
@@ -116,30 +120,55 @@ def build_rows() -> list[dict[str, object]]:
             }
         )
 
-    hh_prov = OA_CENSUS_COUNTS["households"]["_provenance"]
-    hh_totals = sum_by_parish(OA_CENSUS_COUNTS["households"]["counts"], oa_to_parish)
-    # This flag is a scope caveat about the metric as a whole (household
-    # counts only exist for Cholsey/Moulsford, not the other 8 comparators),
-    # not something specific to one area's row -- so it belongs on every
-    # households row this script writes, not just one of the two.
-    comparator_scope_flag = (
-        "Comparator-level household/dwelling counts not yet computed "
-        "(would need each comparator's own OA->parish lookup) -- see "
-        "ADR-0005 and STATUS.md backlog."
-    )
-    for code, total in hh_totals.items():
+    # --- Census 2021 households: all nine parishes (OA best fit), the district and England ---
+    # Extended in P3.11 (ADR-0019) from Cholsey/Moulsford to every parish on the map,
+    # so MCS installation counts can be expressed per household for each. Source:
+    # reference_data/oa_households_all_parishes.json, written by
+    # scripts/fetch_parish_households.py.
+    hh = HOUSEHOLDS_ALL
+    prov = hh["_provenance"]
+    for code, entry in hh["parishes"].items():
         rows.append(
             {
                 "parish_code": code,
-                "parish_name": parish_names.get(code, code),
+                "parish_name": entry["name"],
                 "metric": "households_census_day_oa_bestfit",
-                "value": total,
-                "source_id": hh_prov["source_id"],
-                "source_url": hh_prov["url"],
-                "vintage": hh_prov["vintage"],
-                "retrieved_at": hh_prov["retrieved_at"],
-                "method": hh_prov["method"],
-                "flag": comparator_scope_flag,
+                "value": entry["households"],
+                "source_id": prov["households_source_id"],
+                "source_url": prov["households_url"],
+                "vintage": prov["vintage"],
+                "retrieved_at": prov["retrieved_at"],
+                "method": (
+                    f"Sum of Census 2021 household counts (nomis NM_2059_1) over the "
+                    f"{entry['output_areas']} Output Area(s) that best-fit the parish "
+                    "(ONS OA to PARNCP best-fit lookup)."
+                ),
+                "flag": (
+                    "Approximation: Output Areas are assigned whole to one parish, so a "
+                    "parish's household count can differ from its true count, most for the "
+                    "smallest parishes."
+                    if entry["output_areas"] <= 2
+                    else ""
+                ),
+            }
+        )
+    for key, metric in (
+        ("district", "households_census2021"),
+        ("england", "households_census2021"),
+    ):
+        entry = hh[key]
+        rows.append(
+            {
+                "parish_code": entry["code"],
+                "parish_name": entry["name"],
+                "metric": metric,
+                "value": entry["households"],
+                "source_id": prov["households_source_id"],
+                "source_url": prov["households_url"],
+                "vintage": "Census 2021, as at Census Day 21 March 2021",
+                "retrieved_at": prov["retrieved_at"],
+                "method": "Direct nomis total for the area (NM_2059_1); no apportionment.",
+                "flag": "",
             }
         )
 

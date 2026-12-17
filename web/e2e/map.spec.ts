@@ -95,14 +95,6 @@ test("reduced motion: the map still loads and shows final values immediately", a
   await ctx.close();
 });
 
-test("solar PV map says plainly that only Cholsey has a figure", async ({
-  page,
-}) => {
-  await page.goto("metrics/solar_pv/");
-  await expect(page.locator(".map-pin .pin-none").first()).toBeVisible();
-  await expect(page.locator("[data-comparator-gap]")).toBeVisible();
-});
-
 test("on a phone the flat map shows first and 3D starts on request", async ({
   browser,
 }) => {
@@ -125,14 +117,29 @@ test("on a phone the flat map shows first and 3D starts on request", async ({
   await ctx.close();
 });
 
-test("solar PV map explains that one figure is not raised and flags estimates on pins", async ({
+test("solar PV map shows every parish with a value and flags estimates on pins", async ({
   page,
 }) => {
   await page.goto("metrics/solar_pv/");
-  await expect(page.locator("[data-map-legend]")).toContainText(
+  await expect(page.locator("[data-map-legend]")).not.toContainText(
     "Only one area",
   );
+  await expect(
+    page.locator("[data-layer-pins=solar_pv] .pin-none"),
+  ).toHaveCount(0);
+  expect(
+    await page.locator("[data-layer-pins=solar_pv] .pin-value").count(),
+  ).toBeGreaterThanOrEqual(9);
   await expect(page.locator(".map-pin-subject .pin-value")).toContainText("*");
+});
+
+test("a parish with no figure shows 'No data' on the map, never zero", async ({
+  page,
+}) => {
+  await page.goto("metrics/canopy/");
+  await expect(page.locator("[data-layer-pins=canopy] .pin-none")).toHaveText(
+    "No data",
+  );
 });
 
 test("on the flat map pins sit inside their parish drawing", async ({
@@ -157,7 +164,7 @@ test("on the flat map pins sit inside their parish drawing", async ({
   await ctx.close();
 });
 
-test("plain scrolling over the map still scrolls the page", async ({
+test("plain scrolling over the map still scrolls the page, and zoom buttons work", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -170,6 +177,9 @@ test("plain scrolling over the map still scrolls the page", async ({
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 300);
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 })
+    .toBeGreaterThan(before);
+  await page.locator('[data-zoom="in"]').click();
+  await page.locator('[data-zoom="out"]').click();
 });

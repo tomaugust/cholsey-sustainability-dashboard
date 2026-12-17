@@ -59,9 +59,9 @@ test("provenance ids are unique per page", async ({ page }) => {
   }
 });
 
-// Three-points rule: every trend and bar chart has Cholsey and a district/national
-// reference, plus a comparator wherever the data has one. Where it has none (MCS
-// solar/heat pump, ADR-0007) the page must say so explicitly.
+// Three-points rule (ADR-0014; P3.11 supplied parish data for solar PV and heat pumps, so
+// every chart now has comparators too): every trend and bar chart has Cholsey, at least
+// one comparator and a district or national reference.
 for (const route of pages.filter((r) => r.startsWith("metrics/"))) {
   test(`/${route}: charts satisfy the three-points rule`, async ({ page }) => {
     await page.goto(route);
@@ -78,11 +78,7 @@ for (const route of pages.filter((r) => r.startsWith("metrics/"))) {
       expect(roles.some((r) => r === "district" || r === "national")).toBe(
         true,
       );
-      if (!roles.includes("comparator")) {
-        await expect(
-          page.locator("[data-comparator-gap]").first(),
-        ).toBeVisible();
-      }
+      expect(roles).toContain("comparator");
     }
   });
 }

@@ -81,13 +81,24 @@ describe("map layers (built from the real dataset)", () => {
     const cholsey = canopy.items.find((i) => i.code === "E04012474")!;
     expect(cholsey.value).toBe(10.4);
     expect(cholsey.label).toBe("10.4%");
-    const solar = buildLayer("solar_pv");
-    expect(solar.items.filter((i) => i.value !== null)).toHaveLength(1);
-    expect(solar.items.find((i) => i.value === null)?.label).toBe("No data");
+    // Aldworth has no canopy figure (documented exception), shown as no data, never zero.
+    const aldworth = canopy.items.find((i) => i.name === "Aldworth")!;
+    expect(aldworth.value).toBeNull();
+    expect(aldworth.label).toBe("No data");
+  });
+  it("solar PV and heat pump now have a figure for every parish (P3.11)", () => {
+    for (const id of ["solar_pv", "heat_pump"]) {
+      const layer = buildLayer(id);
+      expect(layer.items.filter((i) => i.value === null)).toEqual([]);
+      expect(layer.note).toBe("");
+    }
   });
   it("warns on the map when only one area has a figure", () => {
-    expect(buildLayer("solar_pv").note).toMatch(/Only one area/);
-    expect(buildLayer("heat_pump").note).toMatch(/Only one area/);
+    const sparse = structuredClone(dataset);
+    sparse.metrics.solar_pv = sparse.metrics.solar_pv.filter(
+      (r) => r.area_code === "E04012474",
+    );
+    expect(buildLayer("solar_pv", sparse).note).toMatch(/Only one area/);
     expect(buildLayer("canopy").note).toBe("");
   });
   it("a changed dataset value changes the layer", () => {

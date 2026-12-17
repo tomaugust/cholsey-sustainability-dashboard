@@ -84,7 +84,7 @@ A heat pump heats a home by moving heat from the air or ground outside. It uses 
 
 This shows the share of homes with a heat pump installed by a certified installer. A higher share is better, because heat pumps are the main way to stop heating homes with gas.
 
-The source only counts installations certified under the MCS scheme. It reports for the whole South Oxfordshire district. Where the Cholsey figure is marked as an estimate, it is based on the district rate. In that case it cannot show how Cholsey differs from its neighbours.
+The source only counts air source heat pumps certified under the MCS scheme. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes, where a few installations make a big difference.
 
 ### Opportunities
 
@@ -102,7 +102,7 @@ Solar PV panels turn sunlight into electricity. This shows the share of homes th
 
 More panels mean more clean power made close to where it is used. A higher share is better.
 
-The source only counts installations certified under the MCS scheme, so older or uncertified systems are missed. It reports for the whole South Oxfordshire district. Where the Cholsey figure is marked as an estimate, it is based on the district rate. In that case it cannot show how Cholsey differs from its neighbours.
+The source only counts installations certified under the MCS scheme, so older or uncertified systems are missed. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes.
 
 ### Opportunities
 
@@ -159,7 +159,9 @@ We add up the area of mapped public green space inside each boundary and divide 
 
 ### Solar panels and heat pumps
 
-The Microgeneration Certification Scheme publishes installation counts for the whole district. We use the district's share of homes with an installation as Cholsey's share, so the Cholsey figure is an estimate and cannot show how Cholsey differs from its neighbours. Parish-level counts for neighbouring parishes and for England are not available from this source.
+The Microgeneration Certification Scheme (MCS) counts certified installations. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
+
+The parish counts were supplied by MCS. The household numbers come from small census areas that fit each parish only roughly, so parish figures are estimates, and the smallest parishes are the least reliable. A home with more than one system, or one built since the Census, can push a figure up. The latest year is a part year.
 
 ### How we compare areas
 

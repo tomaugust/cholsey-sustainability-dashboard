@@ -162,6 +162,10 @@ def validate_yoy_change(
         metric = metrics.get(metric_id)
         if metric is None or "max_yoy_change_pct" not in metric:
             continue
+        if metric.get("cumulative"):
+            # A running total's relative change is no quality signal (see
+            # validate_cumulative_non_decreasing).
+            continue
         max_pct = metric["max_yoy_change_pct"]
         ordered = group.sort_values("year")
         prev_value = None
@@ -177,6 +181,29 @@ def validate_yoy_change(
                     )
             prev_value = row["value"]
             prev_year = row["year"]
+    return violations
+
+
+def validate_cumulative_non_decreasing(df: pd.DataFrame, metrics: dict[str, dict]) -> list[str]:
+    """For metrics declared `cumulative: true` in metrics.yaml (running totals
+    such as MCS installations per household), the value must never fall from
+    one year to the next within an area. A relative year-on-year limit is
+    meaningless for them (going from 1 to 2 installations is +100%), so this
+    is their consistency check instead (ADR-0019)."""
+    violations = []
+    for metric_id, metric in metrics.items():
+        if not metric.get("cumulative"):
+            continue
+        sub = df[df["metric_id"] == metric_id]
+        for area_code, group in sub.groupby("area_code"):
+            ordered = group.sort_values("year")
+            drops = ordered["value"].diff().dropna()
+            for idx in drops[drops < -1e-9].index:
+                row = ordered.loc[idx]
+                violations.append(
+                    f"{area_code}/{metric_id}: cumulative value fell in {row['year']} "
+                    f"(to {row['value']})"
+                )
     return violations
 
 
