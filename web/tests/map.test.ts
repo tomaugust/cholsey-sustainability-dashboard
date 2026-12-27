@@ -63,16 +63,13 @@ describe("map layers (built from the real dataset)", () => {
     expect(codes).toContain("E04012474");
     expect(codes.length).toBeGreaterThanOrEqual(9);
   });
-  it("home layers are overview plus one per core metric, in tile order", () => {
+  it("home layers are the overview plus one per story (ADR-0020)", () => {
     const layers = buildHomeLayers();
     expect(layers.map((l) => l.id)).toEqual([
       "overview",
-      "canopy",
-      "greenspace",
       "electricity",
-      "gas",
       "solar_pv",
-      "heat_pump",
+      "greenspace",
     ]);
     expect(layers.find((l) => l.id === "greenspace")?.mode).toBe("greenspace");
   });
@@ -85,6 +82,21 @@ describe("map layers (built from the real dataset)", () => {
     const aldworth = canopy.items.find((i) => i.name === "Aldworth")!;
     expect(aldworth.value).toBeNull();
     expect(aldworth.label).toBe("No data");
+  });
+  it("parishes sharing Cholsey's ward are marked, not drawn as separate figures", () => {
+    const shared = buildLayer("canopy").items.filter((i) => i.sameWard);
+    expect(shared.map((i) => i.name).sort()).toEqual([
+      "Aston Tirrold",
+      "Brightwell-cum-Sotwell",
+      "Moulsford",
+      "South Moreton",
+    ]);
+    for (const i of shared) {
+      expect(i.value).toBeNull();
+      expect(i.label).toBe("Same ward");
+    }
+    // Only ward-level metrics: energy figures sharing an area keep their values.
+    expect(buildLayer("electricity").items.some((i) => i.sameWard)).toBe(false);
   });
   it("solar PV and heat pump now have a figure for every parish (P3.11)", () => {
     for (const id of ["solar_pv", "heat_pump"]) {

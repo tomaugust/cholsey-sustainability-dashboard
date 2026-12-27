@@ -1,4 +1,4 @@
-import type { Direction, MetricRow } from "./types";
+import type { Direction, MetricDef, MetricRow } from "./types";
 
 export type Verdict = "better" | "similar" | "worse" | "not_rated";
 
@@ -38,23 +38,60 @@ export function compareRows(
   return compareValue(row.value, reference?.value, direction, similarBandPct);
 }
 
-const ICON: Record<Verdict, string> = {
+/** What the reader is told. Weaker data (`reliability` not normal) only ever
+ * gets "higher" or "lower", never a judgement (ADR-0020). */
+export type Relation = Verdict | "higher" | "lower";
+
+export function relationTo(
+  row: MetricRow | undefined,
+  reference: MetricRow | undefined,
+  def: MetricDef,
+  /** Always say higher/lower, whatever the reliability. */
+  factual = false,
+): Relation {
+  const { verdict, diffPct } = compareRows(
+    row,
+    reference,
+    def.direction,
+    def.similar_band_pct ?? 10,
+  );
+  const judged = verdict === "better" || verdict === "worse";
+  const weak = (def.reliability ?? "normal") !== "normal";
+  if (judged && (factual || weak)) return diffPct! > 0 ? "higher" : "lower";
+  return verdict;
+}
+
+const ICON: Record<Relation, string> = {
   better: "▲",
   similar: "●",
   worse: "▼",
+  higher: "",
+  lower: "",
   not_rated: "–",
 };
-const TEXT: Record<Verdict, string> = {
-  better: "Better than",
-  similar: "Similar to",
-  worse: "Worse than",
-  not_rated: "No comparison with",
+const TEXT: Record<Relation, string> = {
+  better: "better than",
+  similar: "similar to",
+  worse: "worse than",
+  higher: "higher than",
+  lower: "lower than",
+  not_rated: "not comparable with",
 };
 
-/** Icon + text so the indicator never relies on colour alone. */
-export function verdictIcon(v: Verdict): string {
-  return ICON[v];
+/** Icon + text so the verdict never relies on colour alone. */
+export function relationIcon(r: Relation): string {
+  return ICON[r];
 }
-export function verdictText(v: Verdict, referenceName: string): string {
-  return `${TEXT[v]} ${referenceName}`;
+
+/** "higher than South Oxfordshire and England" or
+ * "higher than South Oxfordshire and similar to England". */
+export function relationPhrase(
+  items: Array<{ name: string; relation: Relation }>,
+): string {
+  const groups = new Map<Relation, string[]>();
+  for (const { name, relation } of items)
+    groups.set(relation, [...(groups.get(relation) ?? []), name]);
+  return [...groups]
+    .map(([r, names]) => `${TEXT[r]} ${names.join(" and ")}`)
+    .join(" and ");
 }

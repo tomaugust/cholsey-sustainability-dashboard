@@ -229,14 +229,26 @@ def build_areas_json(geography: dict[str, dict]) -> dict[str, dict]:
 
 
 def build_metric_config_json(
-    metrics: dict[str, dict], tile_groups: dict[str, dict]
+    metrics: dict[str, dict],
+    tile_groups: dict[str, dict],
+    stories: dict[str, dict] | None = None,
 ) -> dict[str, Any]:
     """The front end's metric registry (ADR-0013): labels, units, direction
-    and comparison bands from `config/metrics.yaml`, plus the tile groups,
-    so the site never hard-codes which metrics exist or how they group.
-    Stretch metrics (no data yet) are left out. Deterministic from config
+    and comparison bands from `config/metrics.yaml`, plus the tile groups
+    and the home page's stories (ADR-0020), so the site never hard-codes which metrics exist or how
+    they group. Stretch metrics (no data yet) are left out. Deterministic from config
     alone -- no pipeline run needed to regenerate it."""
-    keys = ("label", "unit", "direction", "similar_band_pct", "spec_ref")
+    keys = (
+        "label",
+        "short_label",
+        "measure",
+        "plain",
+        "reliability",
+        "unit",
+        "direction",
+        "similar_band_pct",
+        "spec_ref",
+    )
     core = {
         metric_id: {k: entry[k] for k in keys if k in entry}
         for metric_id, entry in metrics.items()
@@ -255,7 +267,11 @@ def build_metric_config_json(
             placed.add(group_id)
             g = tile_groups[group_id]
             tiles.append({"id": group_id, "label": g["label"], "metrics": list(g["metrics"])})
-    return {"metrics": core, "tiles": tiles}
+    return {
+        "metrics": core,
+        "tiles": tiles,
+        "stories": [{"id": story_id, **entry} for story_id, entry in (stories or {}).items()],
+    }
 
 
 def write_json(data: Any, path: Path) -> None:

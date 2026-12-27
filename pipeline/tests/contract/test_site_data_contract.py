@@ -14,6 +14,7 @@ from cholsey_pipeline.registry import (
     load_geography,
     load_metrics,
     load_sources,
+    load_stories,
     load_tile_groups,
 )
 from cholsey_pipeline.validate.metrics_schema import (
@@ -53,7 +54,7 @@ def test_areas_json_matches_geography_config():
 
 
 def test_metric_config_json_is_not_stale():
-    expected = build_metric_config_json(load_metrics(), load_tile_groups())
+    expected = build_metric_config_json(load_metrics(), load_tile_groups(), load_stories())
     assert _load("metric_config.json") == expected, (
         "web/src/data/metric_config.json is stale: run "
         "`cd pipeline && uv run python scripts/build_metric_config.py`"

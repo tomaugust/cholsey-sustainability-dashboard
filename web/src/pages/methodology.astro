@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import { dataset } from "../lib/data";
 import { formatUnit } from "../lib/format";
-import DraftNotice from "../components/DraftNotice.astro";
 import { loadMethodology } from "../lib/content";
 
 const sources = Object.entries(dataset.sources);
@@ -39,7 +38,6 @@ const howRows = metrics.map(([id, def]) => {
     beside it.
   </p>
 
-  <DraftNotice status={method.status} />
   {
     method.sections.map((sec) => (
       <section>

@@ -34,6 +34,7 @@ for (const f of readdirSync(path.join(dir, "metrics"))
     "",
     d.what_this_means.trim(),
     "",
+    ...(d.caveat ? [`**Caveat:** ${d.caveat}`, ""] : []),
     "### Opportunities",
     "",
   );
@@ -57,10 +58,12 @@ out.push(
   "",
   `**${home.title}**`,
   "",
-  home.lede,
+  "The sentences and figures under each heading are generated from the data; please check them on the live page.",
   "",
+  ...home.stories.map((s) => `- Story heading: **${s.heading}**`),
+  `- **${home.see_where.heading}**: ${home.see_where.text}`,
+  `- ${home.how_we_know}`,
 );
-for (const b of home.beats) out.push(`- **${b.heading}**: ${b.text}`);
 out.push("", "**Feedback:** ", "");
 const meth = fm("methodology.md");
 out.push(`## Methodology page (status: ${meth.status})`, "");

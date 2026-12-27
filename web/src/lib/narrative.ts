@@ -1,40 +1,5 @@
-import { compareRows, type Verdict } from "./compare";
-import { flagLabel, formatValue } from "./format";
-import type { MetricDef, MetricRow } from "./types";
-
-export interface NarrativeInput {
-  def: MetricDef;
-  cholsey?: MetricRow;
-  district?: MetricRow;
-  national?: MetricRow;
-}
-
-const PHRASE: Record<Verdict, string> = {
-  better: "better than",
-  similar: "similar to",
-  worse: "worse than",
-  not_rated: "not comparable with",
-};
-
-/** One deterministic sentence per metric. Only Cholsey's own figure is quoted
- * (so it can carry its provenance); the verdicts come from compare.ts. */
-export function narrativeSentence(input: NarrativeInput): string {
-  const { def, cholsey, district, national } = input;
-  if (!cholsey) return `${def.label}: no data is available for Cholsey.`;
-  const band = def.similar_band_pct ?? 10;
-  const d = compareRows(cholsey, district, def.direction, band).verdict;
-  const n = compareRows(cholsey, national, def.direction, band).verdict;
-  const value = formatValue(cholsey.value, cholsey.unit);
-  const note = flagLabel(cholsey.flag).toLowerCase();
-  const est = note ? `, ${note}` : "";
-  const lead = `${def.label} in Cholsey is ${value} (${cholsey.year}${est})`;
-  if (!district && !national)
-    return `${lead}; no district or national figure is available.`;
-  const parts: string[] = [];
-  if (district) parts.push(`${PHRASE[d]} South Oxfordshire`);
-  if (national) parts.push(`${PHRASE[n]} England`);
-  return `${lead}, ${parts.join(" and ")}.`;
-}
+import { formatValue } from "./format";
+import type { MetricRow } from "./types";
 
 /** Plain-text summary of Cholsey's series for the chart fallback. */
 export function trendSummary(label: string, series: MetricRow[]): string {

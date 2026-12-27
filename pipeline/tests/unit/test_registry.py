@@ -236,3 +236,46 @@ def test_load_tile_groups_rejects_stretch_metric(tmp_path):
     )
     with pytest.raises(RegistryError):
         load_tile_groups(tmp_path)
+
+
+PLAIN = "short_label: A, measure: M, plain: {rule: percent, noun: trees}"
+
+
+@pytest.mark.parametrize(
+    "metric_extra, story, message",
+    [
+        (PLAIN, "{metrics: [a, z], map_metric: a}", "unknown or stretch"),
+        (PLAIN + ", stretch: true", "{metrics: [a], map_metric: a}", "unknown or stretch"),
+        ("short_label: A", "{metrics: [a], map_metric: a}", "is missing"),
+        (PLAIN, "{metrics: [a], map_metric: b}", "map_metric"),
+        (PLAIN, "{map_metric: a}", "needs a metrics list"),
+    ],
+)
+def test_load_stories_rejects_bad_entries(tmp_path, metric_extra, story, message):
+    from cholsey_pipeline.registry import load_stories
+
+    (tmp_path / "metrics.yaml").write_text(
+        f"metrics:\n  a: {{label: A, unit: u, direction: neutral, {metric_extra}}}\n"
+        f"stories:\n  s: {story}\n"
+    )
+    with pytest.raises(RegistryError, match=message):
+        load_stories(tmp_path)
+
+
+def test_stories_cover_every_core_metric_once():
+    from cholsey_pipeline.registry import load_stories
+
+    told = [m for s in load_stories().values() for m in s["metrics"]]
+    core = [m for m, e in load_metrics().items() if not e.get("stretch")]
+    assert sorted(told) == sorted(core)
+
+
+@pytest.mark.parametrize(
+    "extra", ["reliability: shaky", "plain: {rule: guess, noun: x}", "plain: {rule: percent}"]
+)
+def test_load_metrics_rejects_bad_reliability_or_plain(tmp_path, extra):
+    (tmp_path / "metrics.yaml").write_text(
+        f"metrics:\n  a: {{label: A, unit: u, direction: neutral, {extra}}}\n"
+    )
+    with pytest.raises(RegistryError):
+        load_metrics(tmp_path)

@@ -19,8 +19,13 @@ import Provenance from "./Provenance.astro";
 
 interface Props {
   metricId: string;
+  /** "core": Cholsey, district and England only, as a quick picture. Its marks
+   * use the sources in the "all" chart, which must be on the same page.
+   * "all": every parish, with the year slider, data table and sources. */
+  scope: "core" | "all";
 }
-const { metricId } = Astro.props;
+const { metricId, scope } = Astro.props;
+const full = scope === "all";
 const def = dataset.config.metrics[metricId];
 const W = 420;
 const H = 290;
@@ -32,7 +37,7 @@ const series = getComparisonAreas()
     area: dataset.areas[code],
     rows: getSeries(metricId, code),
   }))
-  .filter((s) => s.rows.length > 0);
+  .filter((s) => s.rows.length > 0 && (full || s.area.role !== "comparator"));
 const all = series.flatMap((s) => s.rows);
 const years = all.map((r) => r.year);
 const minY = Math.min(...years);
@@ -60,18 +65,25 @@ const cholseyRows = getSeries(metricId, SUBJECT_CODE);
 const sortedRows = series.flatMap((s) => s.rows);
 ---
 
-<figure class="chart" data-chart="trend" data-metric={metricId}>
+<figure
+  class="chart"
+  data-chart="trend"
+  data-scope={scope}
+  data-metric={metricId}
+>
   <figcaption>
-    <strong>{def.label}: trend</strong>
-    <span data-chart-summary>{trendSummary(def.label, cholseyRows)}</span>
+    <strong>{full ? `${def.label}: every parish` : "Over time"}</strong>
+    <span data-chart-summary class:list={[{ "visually-hidden": !full }]}
+      >{trendSummary(def.label, cholseyRows)}</span
+    >
   </figcaption>
   <svg
     viewBox={`0 0 ${W} ${H}`}
     role="group"
-    aria-label={`${def.label} trend chart`}
+    aria-label={`${def.label} trend chart${full ? ", every parish" : ""}`}
   >
     <defs>
-      <clipPath id={`clip-trend-${metricId}`}>
+      <clipPath id={`clip-trend-${scope}-${metricId}`}>
         <rect class="reveal-rect" x="0" y="0" width={W} height={H}></rect>
       </clipPath>
     </defs>
@@ -111,7 +123,7 @@ const sortedRows = series.flatMap((s) => s.rows);
       y1={M.t}
       y2={H - M.b}
       style="display:none"></line>
-    <g clip-path={`url(#clip-trend-${metricId})`}>
+    <g clip-path={`url(#clip-trend-${scope}-${metricId})`}>
       {
         [...series]
           .sort(
@@ -174,15 +186,12 @@ const sortedRows = series.flatMap((s) => s.rows);
             />
           </svg>
           {s.area.name}
-          {s.area.role === "subject" && " (Cholsey)"}
-          {s.area.role === "district" && " (district)"}
-          {s.area.role === "national" && " (national)"}
         </li>
       ))
     }
   </ul>
   {
-    maxY > minY && (
+    full && maxY > minY && (
       <div
         class="scrub"
         data-scrub
@@ -205,49 +214,52 @@ const sortedRows = series.flatMap((s) => s.rows);
       </div>
     )
   }
-  <div class="chart-detail" aria-live="polite">
-    Hover, focus or tap a point to see its source.
-  </div>
-  <details>
-    <summary>Data table for this chart</summary>
-    <div class="table-wrap">
-      <table>
-        <caption>{def.label} by area and year</caption>
-        <thead>
-          <tr
-            ><th scope="col">Area</th><th scope="col">Year</th><th scope="col"
-              >Value</th
-            ><th scope="col">Source</th></tr
-          >
-        </thead>
-        <tbody>
-          {
-            sortedRows.map((r) => (
-              <tr
-                data-year={r.year}
-                data-role={r.area_role}
-                data-area={r.area_name}
-                data-text={formatValue(r.value, r.unit)}
-                data-prov={provId("trend", r)}
-              >
-                <th scope="row">{r.area_name}</th>
-                <td>{r.year}</td>
-                <td data-value data-prov-id={provId("trend", r)}>
-                  {formatValue(r.value, r.unit)}
-                  {r.flag !== "none" && (
-                    <span class="flag">{flagLabel(r.flag)}</span>
-                  )}
-                </td>
-                <td>
-                  <Provenance row={r} id={provId("trend", r)} />
-                </td>
+  <div class="chart-detail" aria-live="polite">Tap a point for its source.</div>
+  {
+    full && (
+      <details>
+        <summary>Data table for this chart</summary>
+        <div class="table-wrap">
+          <table>
+            <caption>{def.label} by area and year</caption>
+            <thead>
+              <tr>
+                <>
+                  <th scope="col">Area</th>
+                  <th scope="col">Year</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Source</th>
+                </>
               </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </details>
+            </thead>
+            <tbody>
+              {sortedRows.map((r) => (
+                <tr
+                  data-year={r.year}
+                  data-role={r.area_role}
+                  data-area={r.area_name}
+                  data-text={formatValue(r.value, r.unit)}
+                  data-prov={provId("trend", r)}
+                >
+                  <th scope="row">{r.area_name}</th>
+                  <td>{r.year}</td>
+                  <td data-value data-prov-id={provId("trend", r)}>
+                    {formatValue(r.value, r.unit)}
+                    {r.flag !== "none" && (
+                      <span class="flag">{flagLabel(r.flag)}</span>
+                    )}
+                  </td>
+                  <td>
+                    <Provenance row={r} id={provId("trend", r)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    )
+  }
 </figure>
 
 <script>

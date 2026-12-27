@@ -12,6 +12,7 @@ import {
   readContentFile,
   validateAbout,
   validateGlossary,
+  validateHome,
   validateMetricContent,
 } from "../src/lib/content";
 import { fleschReadingEase } from "../src/lib/readability";
@@ -49,7 +50,7 @@ describe("real content files", () => {
       .join(" ");
     texts["about.md"] = loadAbout().paragraphs.join(" ");
     const home = loadHome();
-    texts["home.md"] = [home.lede, ...home.beats.map((b) => b.text)].join(" ");
+    texts["home.md"] = [home.see_where.text, home.how_we_know].join(" ");
     for (const [f, text] of Object.entries(texts)) {
       const score = fleschReadingEase(text);
       if (Math.round(score) < 60)
@@ -140,5 +141,26 @@ opportunities:
       .replace("2026-02-31", "2026-02-28")
       .replace("description: B,", "description: Saves 20 pounds,");
     expect(() => validateMetricContent(digits, "x")).toThrow(/digits/);
+  });
+});
+
+describe("home content and caveats (ADR-0020)", () => {
+  const home = readContentFile("home.md");
+  it("needs exactly one heading for each story in the config", () => {
+    expect(() => validateHome(home)).not.toThrow();
+    expect(() => validateHome(home.replace("id: clean", "id: other"))).toThrow(
+      /one heading for each story/,
+    );
+  });
+  it("rejects typed numbers", () => {
+    expect(() =>
+      validateHome(home.replace("Clean energy", "Clean energy up 5")),
+    ).toThrow(/digits/);
+  });
+  it("requires a caveat when a metric's data is weak", () => {
+    const canopy = readContentFile("metrics/canopy.md");
+    expect(() =>
+      validateMetricContent(canopy.replace(/^caveat:.*$/m, ""), "canopy"),
+    ).toThrow(/caveat is required/);
   });
 });

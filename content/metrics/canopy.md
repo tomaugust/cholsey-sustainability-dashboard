@@ -4,11 +4,10 @@ status: draft
 reviewed_by: null
 reviewed_on: null
 what_this_means: |
-  Tree canopy cover is the share of the land that is shaded by the leaves and branches of trees when you look down from above.
+  Tree cover is the share of the land shaded by leaves and branches when you look down from above.
 
-  Trees take in carbon dioxide, cool hot streets, soak up heavy rain and give homes to birds, insects and other wildlife. A higher share is better.
-
-  This figure comes from a survey of the whole local ward, so it is an estimate for the parish, not a count of trees. Where the survey only covers one year, the dashboard cannot yet show whether cover is going up or down.
+  Trees take in carbon dioxide, cool hot streets, soak up heavy rain and give homes to wildlife. More is better.
+caveat: Measured for the whole ward, so only a guide.
 opportunities:
   - title: Free trees for communities
     description: The Woodland Trust gives community groups free trees and advice on planting them. A parish group could apply for a pack.

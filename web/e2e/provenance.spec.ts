@@ -8,7 +8,6 @@ const pages = [
   "metrics/home_energy/",
   "metrics/solar_pv/",
   "metrics/heat_pump/",
-  "compare/",
 ];
 
 // Provenance gate (development-plan.md Phase 5): zero exceptions.
@@ -59,58 +58,87 @@ test("provenance ids are unique per page", async ({ page }) => {
   }
 });
 
-// Three-points rule (ADR-0014; P3.11 supplied parish data for solar PV and heat pumps, so
-// every chart now has comparators too): every trend and bar chart has Cholsey, at least
-// one comparator and a district or national reference.
+// Three-points rule (ADR-0014, ADR-0020): every full chart has Cholsey, at least one
+// comparator and a district or national reference. The short trend shows Cholsey, the
+// district and England, and must have its full chart on the same page.
 for (const route of pages.filter((r) => r.startsWith("metrics/"))) {
   test(`/${route}: charts satisfy the three-points rule`, async ({ page }) => {
     await page.goto(route);
-    const charts = page.locator("figure.chart");
-    expect(await charts.count()).toBeGreaterThanOrEqual(2);
-    for (let i = 0; i < (await charts.count()); i++) {
-      const chart = charts.nth(i);
-      const roles = await chart
+    const rolesOf = (l: import("@playwright/test").Locator) =>
+      l
         .locator("[data-role]")
         .evaluateAll((els) => [
           ...new Set(els.map((e) => e.getAttribute("data-role"))),
         ]);
+    const full = page.locator("figure.chart:not([data-scope=core])");
+    expect(await full.count()).toBeGreaterThanOrEqual(1);
+    for (const chart of await full.all()) {
+      const roles = await rolesOf(chart);
       expect(roles).toContain("subject");
       expect(roles.some((r) => r === "district" || r === "national")).toBe(
         true,
       );
       expect(roles).toContain("comparator");
     }
+    for (const chart of await page
+      .locator("figure.chart[data-scope=core]")
+      .all()) {
+      expect((await rolesOf(chart)).sort()).toEqual([
+        "district",
+        "national",
+        "subject",
+      ]);
+      const metric = await chart.getAttribute("data-metric");
+      await expect(
+        page.locator(
+          `[data-detail] figure[data-scope=all][data-metric=${metric}]`,
+        ),
+      ).toHaveCount(1);
+    }
+    // Every metric also has all its parishes in a bar chart under the detail.
+    const sections = await page.locator("[data-metric-section]").count();
+    await expect(
+      page.locator("[data-detail] figure[data-chart=bars]"),
+    ).toHaveCount(sections);
   });
 }
 
-test("tile year labels equal the data's latest year, not the calendar year", async ({
+test("comparison years equal the data's latest year, not the calendar year", async ({
   page,
 }) => {
   const metrics = JSON.parse(
     readFileSync(new URL("../src/data/metrics.json", import.meta.url), "utf-8"),
   ) as Record<string, Array<{ area_code: string; year: number }>>;
-  await page.goto("");
-  const labels = await page
-    .locator("[data-tile] [data-metric]")
-    .evaluateAll((els) =>
-      els.map((e) => ({
-        metric: e.getAttribute("data-metric")!,
-        text: e.querySelector(".year")?.textContent?.trim(),
-      })),
-    );
-  expect(labels.length).toBe(6);
-  for (const l of labels) {
-    const max = Math.max(
-      ...metrics[l.metric]
-        .filter((r) => r.area_code === "E04012474")
-        .map((r) => r.year),
-    );
-    expect(l.text).toBe(`latest available: ${max}`);
+  let checked = 0;
+  for (const route of pages.filter((r) => r.startsWith("metrics/"))) {
+    await page.goto(route);
+    for (const strip of await page.locator("[data-strip]").all()) {
+      const metric = (await strip.getAttribute("data-strip"))!;
+      const max = Math.max(
+        ...metrics[metric]
+          .filter((r) => r.area_code === "E04012474")
+          .map((r) => r.year),
+      );
+      await expect(strip.locator("[data-strip-year]")).toHaveText(String(max));
+      checked++;
+    }
   }
+  expect(checked).toBe(6);
+});
+
+test("a calculated change shows both source figures", async ({ page }) => {
+  await page.goto("");
+  const id = await page
+    .locator("[data-story=energy] [data-headline]")
+    .getAttribute("data-prov-id");
+  const from = page.locator(`[id="${id}"] [data-field="calculated-from"]`);
+  await expect(from).toContainText("4,456 kWh per home per year (2015)");
+  await expect(from).toContainText("3,682 kWh per home per year (2024)");
 });
 
 test("hover/focus on a chart mark shows its provenance", async ({ page }) => {
   await page.goto("metrics/canopy/");
+  await page.locator("[data-detail] > summary").click();
   const mark = page.locator("figure[data-chart=bars] .mark").first();
   await mark.focus();
   await expect(

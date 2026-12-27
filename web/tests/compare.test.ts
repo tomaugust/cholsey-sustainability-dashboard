@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compareValue } from "../src/lib/compare";
 import { linear, niceTicks } from "../src/lib/chart";
-import { narrativeSentence } from "../src/lib/narrative";
-import type { MetricDef, MetricRow } from "../src/lib/types";
+import type { MetricRow } from "../src/lib/types";
 
 describe("compareValue", () => {
   it("rates higher_is_better", () => {
@@ -43,49 +42,6 @@ describe("chart helpers", () => {
   });
 });
 
-const def: MetricDef = {
-  label: "Tree canopy cover",
-  unit: "%",
-  direction: "higher_is_better",
-  similar_band_pct: 10,
-};
-const row = (value: number, year = 2021): MetricRow =>
-  ({ value, year, unit: "%" }) as unknown as MetricRow;
-
-describe("narrativeSentence", () => {
-  it("covers worse, similar and better", () => {
-    expect(
-      narrativeSentence({
-        def,
-        cholsey: row(10),
-        district: row(20),
-        national: row(10.5),
-      }),
-    ).toBe(
-      "Tree canopy cover in Cholsey is 10.0% (2021), worse than South Oxfordshire and similar to England.",
-    );
-    expect(
-      narrativeSentence({
-        def,
-        cholsey: row(30),
-        district: row(20),
-        national: row(20),
-      }),
-    ).toContain("better than South Oxfordshire and better than England");
-  });
-  it("handles missing data", () => {
-    expect(narrativeSentence({ def })).toContain("no data is available");
-    expect(narrativeSentence({ def, cholsey: row(10) })).toContain(
-      "no district or national figure",
-    );
-    expect(
-      narrativeSentence({ def, cholsey: row(10), district: row(10) }),
-    ).toBe(
-      "Tree canopy cover in Cholsey is 10.0% (2021), similar to South Oxfordshire.",
-    );
-  });
-});
-
 import { rankSummary, trendSummary } from "../src/lib/narrative";
 
 describe("summaries", () => {
@@ -113,20 +69,6 @@ describe("summaries", () => {
     const tie = [r("a", "A", 5), r("c", "Cholsey", 5)];
     expect(rankSummary("X", tie, "c")).toContain(
       "1st highest of 2 areas with data, tied with A",
-    );
-  });
-});
-
-describe("narrative estimate flag", () => {
-  it("labels flagged Cholsey values as estimates", () => {
-    const flagged = {
-      value: 10,
-      year: 2021,
-      unit: "%",
-      flag: "parish_estimate",
-    } as unknown as MetricRow;
-    expect(narrativeSentence({ def, cholsey: flagged })).toContain(
-      "(2021, estimate)",
     );
   });
 });

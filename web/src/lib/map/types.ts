@@ -38,6 +38,8 @@ export interface LayerItem {
   value: number | null;
   /** Short value text, already formatted on the server. */
   label: string;
+  /** Measured as part of the same ward as Cholsey, so not a separate figure. */
+  sameWard?: boolean;
 }
 
 export type LayerMode = "overview" | "prisms" | "greenspace";

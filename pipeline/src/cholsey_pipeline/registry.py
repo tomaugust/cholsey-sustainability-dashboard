@@ -46,6 +46,8 @@ def load_metrics(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
 
     required_fields = ("label", "unit", "direction")
     valid_directions = {"higher_is_better", "lower_is_better", "neutral"}
+    valid_reliability = {"normal", "undercount", "ward_level"}
+    valid_plain_rules = {"change_since_first", "one_in_n", "percent", "m2_each"}
 
     for metric_id, entry in metrics.items():
         if not isinstance(entry, dict):
@@ -58,6 +60,22 @@ def load_metrics(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
                 f"metric '{metric_id}': direction '{entry['direction']}' is not "
                 f"one of {sorted(valid_directions)}"
             )
+        if entry.get("reliability", "normal") not in valid_reliability:
+            raise RegistryError(
+                f"metric '{metric_id}': reliability '{entry['reliability']}' is not "
+                f"one of {sorted(valid_reliability)}"
+            )
+        if "plain" in entry:
+            plain = entry["plain"]
+            if (
+                not isinstance(plain, dict)
+                or plain.get("rule") not in valid_plain_rules
+                or not plain.get("noun")
+            ):
+                raise RegistryError(
+                    f"metric '{metric_id}': plain needs a noun and a rule from "
+                    f"{sorted(valid_plain_rules)}"
+                )
     return metrics
 
 
@@ -78,6 +96,27 @@ def load_tile_groups(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
         if stretch:
             raise RegistryError(f"tile_group '{group_id}': stretch metric(s) {stretch} not allowed")
     return groups
+
+
+def load_stories(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
+    """Load the `stories` section of config/metrics.yaml: the home page's
+    messages (ADR-0020). Each needs a list of real, non-stretch metrics that
+    have the plain-language fields, and a `map_metric` from that list."""
+    data = _load_yaml(config_dir / "metrics.yaml") or {}
+    stories = data.get("stories", {}) or {}
+    metrics = data.get("metrics", {}) or {}
+    for story_id, entry in stories.items():
+        if not isinstance(entry, dict) or not entry.get("metrics"):
+            raise RegistryError(f"story '{story_id}': needs a metrics list")
+        for m in entry["metrics"]:
+            if m not in metrics or metrics[m].get("stretch"):
+                raise RegistryError(f"story '{story_id}': unknown or stretch metric '{m}'")
+            missing = [f for f in ("short_label", "measure", "plain") if f not in metrics[m]]
+            if missing:
+                raise RegistryError(f"story '{story_id}': metric '{m}' is missing {missing}")
+        if entry.get("map_metric") not in entry["metrics"]:
+            raise RegistryError(f"story '{story_id}': map_metric must be one of its metrics")
+    return stories
 
 
 def load_geography(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:

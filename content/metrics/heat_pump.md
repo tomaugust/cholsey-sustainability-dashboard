@@ -4,11 +4,9 @@ status: draft
 reviewed_by: null
 reviewed_on: null
 what_this_means: |
-  A heat pump heats a home by moving heat from the air or ground outside. It uses much less energy than a gas boiler for the same warmth, and it can run on clean electricity.
+  A heat pump warms a home with heat from the air outside. It uses much less energy than a gas boiler and can run on clean power.
 
-  This shows the share of homes with a heat pump installed by a certified installer. A higher share is better, because heat pumps are the main way to stop heating homes with gas.
-
-  The source only counts air source heat pumps certified under the MCS scheme. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes, where a few installations make a big difference.
+  We count systems fitted by certified installers and compare them with the number of homes at the last Census. In small villages a few homes can change the figure a lot.
 opportunities:
   - title: Government grant for a heat pump
     description: The Boiler Upgrade Scheme gives a grant towards the cost of a heat pump for eligible homes in England.

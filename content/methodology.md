@@ -23,6 +23,10 @@ sections:
   - heading: How we compare areas
     paragraphs:
       - Each figure is compared with the district and with England using the most recent year available for each. The label reads better, similar or worse, taking into account whether a higher or lower figure is good for that measure. Figures within a small margin of each other count as similar. When the two years differ, the page says so.
+      - Some data is too rough for that kind of verdict. Tree cover is measured for a whole ward, and the green space map misses some kinds of land. For these we only say higher or lower.
+  - heading: Everyday wording
+    paragraphs:
+      - Headlines round the figures so they are easy to picture, such as one home in so many. The exact figure is always in the sources. A change over time compares the first and last years that Cholsey, South Oxfordshire and England all have. The energy figures are published for each meter, and we call a meter a home.
   - heading: Missing data
     paragraphs:
       - We never fill gaps by guessing. If a source has no figure for an area or year, the page says that it is not available.

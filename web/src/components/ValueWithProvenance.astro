@@ -1,6 +1,6 @@
 ---
 import type { MetricRow } from "../lib/types";
-import { formatParts, formatLatestYearLabel, flagLabel } from "../lib/format";
+import { formatParts, flagLabel } from "../lib/format";
 import { provId } from "../lib/chart";
 import Provenance from "./Provenance.astro";
 
@@ -38,10 +38,10 @@ const parts = row ? formatParts(row.value, row.unit) : undefined;
           </>
         </strong>
         <span class="year" data-year-label={row.year}>
-          {formatLatestYearLabel(row.year)}
+          {row.year}
+          {row.flag !== "none" && ` (${flagLabel(row.flag).toLowerCase()})`}
         </span>
-        {row.flag !== "none" && <span class="flag">{flagLabel(row.flag)}</span>}
-        <Provenance row={row} id={id} />
+        <Provenance row={row} id={id} compact />
       </>
     ) : (
       <span class="no-data">Not available</span>

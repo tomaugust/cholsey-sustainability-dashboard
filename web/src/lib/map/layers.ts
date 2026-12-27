@@ -1,6 +1,6 @@
 /** Server-side preparation of map layers from the real dataset (Phase 9).
  * Pure functions: the 3D scene only draws what these return. */
-import { dataset, getLatest, type Dataset } from "../data";
+import { areaCodesByRole, dataset, getLatest, type Dataset } from "../data";
 import { formatNumber, formatUnit } from "../format";
 import { latToV, lonToU, ringCentroid, type Ring } from "./geo";
 import type { LayerConfig, LayerItem, LayerMode } from "./types";
@@ -23,8 +23,26 @@ export function buildLayer(
   ds: Dataset = dataset,
 ): LayerConfig {
   const def = ds.config.metrics[metricId];
+  const subject = areaCodesByRole("subject", ds)[0];
+  const own = getLatest(metricId, subject, ds);
   const items: LayerItem[] = mapAreaCodes(ds).map((code) => {
     const row = getLatest(metricId, code, ds);
+    // A block per parish would suggest separate measurements (ADR-0020).
+    if (
+      def.reliability === "ward_level" &&
+      code !== subject &&
+      row &&
+      row.geography_used === own?.geography_used
+    ) {
+      return {
+        code,
+        name: ds.areas[code].name,
+        role: ds.areas[code].role,
+        value: null,
+        label: "Same ward",
+        sameWard: true,
+      };
+    }
     return {
       code,
       name: ds.areas[code].name,
@@ -36,7 +54,7 @@ export function buildLayer(
   return {
     id: metricId,
     mode: MODE[metricId] ?? "prisms",
-    title: def.label,
+    title: def.short_label,
     unit: formatUnit(def.unit),
     note:
       items.filter((i) => i.value !== null).length < 2
@@ -46,7 +64,7 @@ export function buildLayer(
   };
 }
 
-/** The overview layer plus one layer per core metric, in tile order. */
+/** The overview layer plus one layer per home page story (ADR-0020). */
 export function buildHomeLayers(ds: Dataset = dataset): LayerConfig[] {
   const overview: LayerConfig = {
     id: "overview",
@@ -62,7 +80,7 @@ export function buildHomeLayers(ds: Dataset = dataset): LayerConfig[] {
       label: ds.areas[code].role === "subject" ? "Cholsey" : "",
     })),
   };
-  const ids = ds.config.tiles.flatMap((t) => t.metrics);
+  const ids = ds.config.stories.map((s) => s.map_metric);
   return [overview, ...ids.map((m) => buildLayer(m, ds))];
 }
 

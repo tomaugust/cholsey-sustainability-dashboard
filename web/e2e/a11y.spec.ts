@@ -8,7 +8,6 @@ const routes = [
   "metrics/home_energy/",
   "metrics/solar_pv/",
   "metrics/heat_pump/",
-  "compare/",
   "methodology/",
   "glossary/",
   "about/",
@@ -76,10 +75,10 @@ test("tap targets (nav links, summaries, select) are at least 44 px tall at 360 
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const route of ["", "metrics/home_energy/", "compare/"]) {
+  for (const route of ["", "metrics/home_energy/", "metrics/canopy/"]) {
     await page.goto(route);
     const heights = await page
-      .locator("nav a, summary, select, .opportunities a")
+      .locator("nav a, summary, select, .opportunities a, .story-links a")
       .evaluateAll((els) =>
         els
           .filter((e) => (e as HTMLElement).offsetParent !== null)
@@ -102,6 +101,7 @@ for (const route of ["", "metrics/home_energy/"]) {
   }) => {
     test.setTimeout(90_000);
     await page.goto(route);
+    await page.locator("[data-map-island]").scrollIntoViewIfNeeded();
     await page.waitForSelector("[data-map-island][data-state=ready]", {
       timeout: 45_000,
     });

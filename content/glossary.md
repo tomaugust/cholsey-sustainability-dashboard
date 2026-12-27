@@ -10,7 +10,7 @@ terms:
   - term: kWh (kilowatt hour)
     definition: A unit of energy. One kWh runs a one-bar electric heater for an hour.
   - term: Meter
-    definition: A household electricity or gas supply point. Consumption figures are given per meter.
+    definition: A household electricity or gas supply point. Energy figures are published for each meter, and the site calls a meter a home.
   - term: Solar PV
     definition: Panels that turn sunlight into electricity.
   - term: Heat pump
@@ -26,7 +26,7 @@ terms:
   - term: Latest available
     definition: The most recent year the source has published. It is often older than the current year, and the year is always shown.
   - term: Better, similar, worse
-    definition: Whether Cholsey is clearly better, within a small margin of, or clearly worse than another area, taking into account whether a higher or lower figure is good for that measure.
+    definition: Whether Cholsey is clearly better, within a small margin of, or clearly worse than another area, taking into account whether a higher or lower figure is good for that measure. Where the data is rough we only say higher or lower.
   - term: Open Government Licence
     definition: The licence that lets anyone reuse most UK public sector data, as long as the source is credited.
 ---

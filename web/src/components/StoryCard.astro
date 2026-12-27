@@ -1,0 +1,126 @@
+---
+/** One home page story: a plain headline, one comparison, one supporting line,
+ * one action, and the sources for every figure in it. */
+import { dataset, getTiles, href } from "../lib/data";
+import { loadMetricContent } from "../lib/content";
+import { provId } from "../lib/chart";
+import { cholseyStat, plainStat } from "../lib/plain";
+import { changeProvId, changeRows, levelRows } from "../lib/strip";
+import { supportLine } from "../lib/story";
+import type { Story } from "../lib/types";
+import ReferenceStrip from "./ReferenceStrip.astro";
+import Provenance from "./Provenance.astro";
+
+interface Props {
+  story: Story;
+  heading: string;
+}
+const { story, heading } = Astro.props;
+const ctx = `story-${story.id}`;
+const metrics = story.metrics.map((id) => {
+  const def = dataset.config.metrics[id];
+  const isChange = def.plain.rule === "change_since_first";
+  const levels = levelRows(id, ctx);
+  const tile = getTiles().find((t) => t.metrics.includes(id))!;
+  const s = cholseyStat(id);
+  return {
+    id,
+    def,
+    isChange,
+    levels,
+    changed: isChange ? changeRows(id, ctx) : [],
+    stat: s?.stat,
+    statProv:
+      s && (s.change ? changeProvId(ctx, s.change) : provId(ctx, s.row)),
+    url: href(`/metrics/${tile.id}/`),
+    tileLabel: tile.label,
+    content: loadMetricContent(id),
+  };
+});
+const [lead, ...rest] = metrics;
+// The headline already says what is measured, so the bars only need the year.
+const caption = lead.isChange ? "Change by" : "Latest:";
+const since = lead.isChange
+  ? cholseyStat(lead.id)?.change?.from.year
+  : undefined;
+const support = rest.map((m) => {
+  const own = cholseyStat(m.id);
+  return {
+    ...m,
+    support: own && plainStat(m.def, own.row, own.change, since).rest,
+  };
+});
+const action = lead.content.opportunities[0];
+const caveats = metrics.filter((m) => m.content.caveat);
+const links = [...new Map(metrics.map((m) => [m.url, m])).values()];
+---
+
+<section
+  class="story"
+  aria-labelledby={`story-${story.id}`}
+  data-story={story.id}
+>
+  <h2 id={`story-${story.id}`}>{heading}</h2>
+  {
+    lead.stat && (
+      <p class="headline" data-headline data-value data-prov-id={lead.statProv}>
+        <strong>{lead.stat.lead}</strong> {lead.stat.rest}
+      </p>
+    )
+  }
+  <ReferenceStrip
+    metricId={lead.id}
+    caption={caption}
+    rows={lead.isChange ? lead.changed : lead.levels}
+  />
+  {
+    support.map(
+      (m) =>
+        m.stat && (
+          <p class="support">
+            <span data-value data-prov-id={m.statProv}>
+              <strong>{m.stat.lead}</strong> {m.support}.
+            </span>
+            {supportLine(m.id)}
+          </p>
+        ),
+    )
+  }
+  {
+    caveats.map((m) => (
+      <p class="caveat">
+        <strong>{m.def.short_label}:</strong> {m.content.caveat}
+      </p>
+    ))
+  }
+  <p class="story-links">
+    <a class="action" href={action.url}>{action.title}</a>
+    <span>More:</span>
+    {
+      links.map((m) => (
+        <a href={m.url}>{links.length > 1 ? m.def.short_label : m.tileLabel}</a>
+      ))
+    }
+  </p>
+  <details class="sources">
+    <summary>Sources</summary>
+    {
+      metrics.map((m) => (
+        <>
+          <h3>{m.def.label}</h3>
+          {m.changed.map((r) => (
+            <Provenance
+              row={r.change!.to}
+              change={r.change}
+              id={r.provId}
+              exact
+            />
+          ))}
+          {m.levels.map((r) => (
+            <Provenance row={r.row!} id={r.provId} exact />
+          ))}
+        </>
+      ))
+    }
+  </details>
+</section>

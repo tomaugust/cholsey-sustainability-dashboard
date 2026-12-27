@@ -38,9 +38,14 @@ describe("fixture build", () => {
         path.join(out, "metrics/canopy/index.html"),
         "utf-8",
       );
+      // The rounded headline, the exact figure and the wording all follow the data.
+      expect(home).toMatch(/<strong>78%<\/strong>\s*of the land/);
       expect(home).toContain("77.7%");
+      expect(home).toContain(
+        "more tree cover than South Oxfordshire and England",
+      );
       expect(detail).toContain("77.7%");
-      expect(readdirSync(out)).toContain("compare");
+      expect(readdirSync(out)).toContain("methodology");
     },
   );
 });
