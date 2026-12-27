@@ -1,8 +1,8 @@
 # Project Status
 
-**Last updated:** 2026-12-17 by agent (P3.11 merged as PR #9: real MCS parish, district and England data replaces the solar PV / heat pump estimates). See [worklog](worklog/2026-12-17-a-mcs-parish-data.md).
-**Current phase:** Phase 9 merged, awaiting Tom's full review (`in-progress` until review feedback is actioned) — Phase 8 not started; launch gated by docs/launch-checklist.md
-**Current focus:** MCS supplied parish-level solar PV and heat pump counts (and Tom exported England's timelines). P3.11 rebuilds metrics 5 and 6 as measured 2009 to 2026 series for all nine parishes, South Oxfordshire and England (ADR-0019). Phase 9 is merged and still awaiting Tom's full review; Phase 8 not started; launch gated by docs/launch-checklist.md.
+**Last updated:** 2026-12-27 by agent (Phase 10 started: simplify the site into a short local story, ADR-0020).
+**Current phase:** Phase 10 (Simplify) `in-progress` on `phase-10-simplify`. It is the outcome of Tom's review of Phase 9. Phase 8 not started; launch gated by docs/launch-checklist.md
+**Current focus:** P10.1 to P10.9 (development-plan.md Phase 10): fewer words and numbers, three story cards, answer-first topic pages, no Compare page.
 - **Phase 3 PR #3 merged** (2 Opus review cycles): cycle 1 found 3 blocking correctness bugs (pre-2015 energy rows silently built from partial LSOA data; P3.8's data-quality checks never actually run before writing `metrics.csv`; greenspace double-counting overlapping site polygons, +3.5-4% on every area) plus 9 secondary findings (MCS method mislabeling, canopy pagination resilience, hardcoded MCS/canopy-year provenance, a greenspace boundary-simplification overcount, and several ADR wording corrections). All fixed; cycle 2 independently re-verified every fix by recomputing the real numbers (not just re-reading the diff) and found 4 small leftover doc/ordering issues, also fixed. `metrics.csv` is now **317 rows** (down from 337 -- the LSOA fix correctly removes rows that were built from partial data rather than relabeling them). Full detail in the 17 inline PR review threads (15 resolved, 2 left open: Q-013 below, and a test-coverage suggestion addressed by fixing the root cause instead).
 - **Q-013 answered and actioned**: Tom confirmed MCS's dashboard export is open data, fine to use and publish. `config/sources.yaml`'s `mcs_installations.licence` and `fetch/reference_data/mcs_installations/_provenance.json`'s `licence` field both updated from "TBD" to record this.
 - **Q-005 answered and actioned**: Tom has identified Phase 6/7's content reviewer/launch sign-off person, referred to only as **"S"** in this repo per GDPR (no real name tracked anywhere).
@@ -136,6 +136,7 @@
 | 7 | Polish, accessibility & launch | in-progress | Automated gates done on `phase-7-polish-launch`; manual checks + P7.8 + launch sign-off pending (docs/launch-checklist.md) |
 | 8 | Automated refresh & handover | not-started | |
 | 9 | Design, motion & the 3D map | in-progress | PR #8 merged; ADR-0018 Accepted; awaiting Tom's full review; dark mode, 3D year scrubbing, provenance popover, animated compare page still to do |
+| 10 | Simplify | in-progress | ADR-0020 Accepted; branch `phase-10-simplify` |
 
 ## Completed phases
 

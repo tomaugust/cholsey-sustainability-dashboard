@@ -15,7 +15,7 @@ This plan turns the spec into phased, testable work. The spec says **what** to b
 
 1. [Guiding principles](#1-guiding-principles)
 2. [Target architecture](#2-target-architecture)
-3. [Phase plan](#3-phase-plan): Phase 0 to Phase 9
+3. [Phase plan](#3-phase-plan): Phase 0 to Phase 10
 4. [Agent working protocol & documentation strategy](#4-agent-working-protocol--documentation-strategy)
 5. [Testing strategy](#5-testing-strategy)
 6. [Risks & open questions](#6-risks--open-questions)
@@ -472,6 +472,31 @@ Every phase has these parts:
 - *Manual:* real-phone smoothness (including a mid-range Android), screen-reader pass on pins and pop-outs, and the project lead's visual sign-off on the PR screenshots.
 
 **Exit criteria:** all automated gates green, manual checks recorded, ADR-0018 accepted by the project lead.
+
+---
+
+### Phase 10 — Simplify
+
+**Goal:** a resident can answer "are we doing OK, and what can I do?" in about 15 seconds on a phone. Less content, more impact, no loss of traceability. Decided with the project lead on 2026-12-27 ([ADR-0020](decisions/0020-simplify-to-a-story.md)). Runs before reviewer "S" reads the content and before Phase 8.
+
+| ID | Work package |
+| --- | --- |
+| P10.1 | ADR-0020, this section, and budget tests |
+| P10.2 | Story logic: `reliability`, plain units and `stories` in `config/metrics.yaml`; generated sentences; provenance for calculated changes |
+| P10.3 | Home page rebuilt as three story cards, then the map |
+| P10.4 | Topic pages: answer first, everything else under "Show the detail" |
+| P10.5 | Short navigation with a phone menu; Compare page removed; one site-wide draft notice |
+| P10.6 | Map honesty: parishes sharing Cholsey's ward figure say so; stale zoom instructions fixed |
+| P10.7 | Shorter content (draft), regenerated review pack |
+| P10.8 | Gates, screenshots, review |
+| P10.9 | Documentation |
+
+**Tests of success**
+- *Automated:* at 390 x 844 the home page is at most 5 screens, with about 250 visible words and about 20 numbers; the first headline number is within 2 screens; a topic page is at most 4 screens above "Show the detail".
+- *Automated:* every existing accessibility, provenance and performance gate passes at the same strictness.
+- *Manual:* five local people try it on their phones (docs/launch-checklist.md).
+
+**Exit criteria:** automated gates green, PR merged; the manual check stays on the launch checklist.
 
 ---
 
