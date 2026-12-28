@@ -1,8 +1,8 @@
 # Project Status
 
-**Last updated:** 2026-12-28 by agent (Phase 10 merged as PR #10 and live: the site is now a short local story, ADR-0020). See [worklog](worklog/2026-12-27-a-simplify.md).
-**Current phase:** none in progress. Phase 10 done, awaiting Tom's look at the live site. Phase 8 not started; launch gated by docs/launch-checklist.md
-**Current focus:** Tom's feedback on the simplified site, then the launch checklist (reviewer "S", five-person phone test) or Phase 8 when Tom says so.
+**Last updated:** 2026-12-28 by agent (Phase 11 merged as PR #11: the site is now about renewable energy and home energy use; tree cover and green space are parked, ADR-0021). See [worklog](worklog/2026-12-28-a-energy-focus.md).
+**Current phase:** none in progress. Phase 11 done, awaiting Tom's look at the live site. Phase 8 not started; launch gated by docs/launch-checklist.md
+**Current focus:** Tom's feedback on the energy-only site (including whether electricity and gas use stay, and whether the site's name changes), then the launch checklist (reviewer "S", five-person phone test) or Phase 8 when Tom says so.
 - **Phase 3 PR #3 merged** (2 Opus review cycles): cycle 1 found 3 blocking correctness bugs (pre-2015 energy rows silently built from partial LSOA data; P3.8's data-quality checks never actually run before writing `metrics.csv`; greenspace double-counting overlapping site polygons, +3.5-4% on every area) plus 9 secondary findings (MCS method mislabeling, canopy pagination resilience, hardcoded MCS/canopy-year provenance, a greenspace boundary-simplification overcount, and several ADR wording corrections). All fixed; cycle 2 independently re-verified every fix by recomputing the real numbers (not just re-reading the diff) and found 4 small leftover doc/ordering issues, also fixed. `metrics.csv` is now **317 rows** (down from 337 -- the LSOA fix correctly removes rows that were built from partial data rather than relabeling them). Full detail in the 17 inline PR review threads (15 resolved, 2 left open: Q-013 below, and a test-coverage suggestion addressed by fixing the root cause instead).
 - **Q-013 answered and actioned**: Tom confirmed MCS's dashboard export is open data, fine to use and publish. `config/sources.yaml`'s `mcs_installations.licence` and `fetch/reference_data/mcs_installations/_provenance.json`'s `licence` field both updated from "TBD" to record this.
 - **Q-005 answered and actioned**: Tom has identified Phase 6/7's content reviewer/launch sign-off person, referred to only as **"S"** in this repo per GDPR (no real name tracked anywhere).
@@ -137,6 +137,7 @@
 | 8 | Automated refresh & handover | not-started | |
 | 9 | Design, motion & the 3D map | in-progress | PR #8 merged; ADR-0018 Accepted; awaiting Tom's full review; dark mode, 3D year scrubbing, provenance popover, still to do (Compare page removed in Phase 10) |
 | 10 | Simplify | **done** (2026-12-28) | PR #10 merged after 2 Opus review cycles; ADR-0020; five-person phone test is on the launch checklist |
+| 11 | Energy focus | **done** (2026-12-28) | PR #11 merged after 2 Opus review cycles; ADR-0021; parked work recorded in `docs/parked/green-infrastructure/` |
 
 ## Completed phases
 
@@ -234,6 +235,8 @@ Exit criteria (development-plan.md): P0.1-P0.7 merged ✓. ADR-0002 accepted ✓
 ## Backlog / unscheduled
 
 _(Discovered work that doesn't belong to a phase yet.)_
+
+- **Parked green measures (ADR-0021)**: if Tom wants them back, start by testing the Trees Outside Woodland map on Cholsey. Steps in `docs/parked/green-infrastructure/README.md`.
 
 - **Comparator-level apportionment** (no ID yet — assign one when scheduled): P1.4 (OA→parish/LSOA membership), P1.5 (address-count + area weights) and P1.6's household/dwelling count were all scoped to Cholsey (and Moulsford, only because they share an LSOA) — see ADR-0004 and ADR-0005. The 8 comparator parishes have no equivalent LSOA/ward apportionment or household count yet (population is covered for all 9, via P1.6's direct ONS mid-2021 release). Needed before Phase 3 can benchmark LSOA-sourced metrics (electricity, gas) for comparators, not just Cholsey.
 - **From the Phase 1 PR #1 Opus review (non-blocking, fixed findings noted in the PR/worklog instead):**

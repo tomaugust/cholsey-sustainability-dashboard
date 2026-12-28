@@ -1,7 +1,7 @@
 # 2026-12-28 — Focus the site on energy
 
 - **Phase / tasks:** P11.1 to P11.3
-- **Branch / PR:** `phase-11-energy-focus` / see STATUS.md
+- **Branch / PR:** `phase-11-energy-focus` / PR #11, squash-merged
 - **Agent / person:** Claude Code agent, asked for by Tom
 
 ## Goal
@@ -16,7 +16,9 @@ Take tree cover and green space off the site, make it about renewable energy, an
 - ADR-0021 (Accepted). Electricity and gas use stay on the site.
 
 ## Verification
-- See the PR for test results.
+- `pytest` 381, Vitest 72 and Playwright 70 passed; CI green on the merged commit.
+- Review cycle 1 found the Ordnance Survey credit for the parish boundaries had gone with the green space data: restored, with contract and footer tests. Cycle 2: no blocking findings.
+- Home page on a 390 x 844 phone: 3.6 to 2.9 screens.
 - Browser tests that opened the two removed pages now open solar. Two that needed canopy data ("No data" and "Same ward" pins) are covered by the fixture build and unit tests instead.
 
 ## Not done / follow-ups
