@@ -10,7 +10,6 @@ export const GET: APIRoute = ({ site }) => {
   const paths = [
     "",
     ...getTiles().map((t) => `metrics/${t.id}/`),
-    "compare/",
     "methodology/",
     "glossary/",
     "about/",

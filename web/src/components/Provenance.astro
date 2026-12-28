@@ -1,30 +1,74 @@
 ---
 import type { MetricRow } from "../lib/types";
-import { formatDate } from "../lib/format";
+import type { Change } from "../lib/plain";
+import { formatDate, formatValue } from "../lib/format";
 
 interface Props {
   row: MetricRow;
   id?: string;
+  /** Show only an "i" button; the full label is kept for screen readers. */
+  compact?: boolean;
+  /** Show the exact figure in the summary (used in the home page panels). */
+  exact?: boolean;
+  /** Set when the figure is a change calculated from two published rows;
+   * `row` is then the later one. */
+  change?: Change;
 }
-const { row, id } = Astro.props;
+const { row, id, compact = false, exact = false, change } = Astro.props;
+const years = change ? `${change.from.year} and ${change.to.year}` : row.year;
+const flagged = change
+  ? [change.to, change.from].find((r) => r.flag !== "none")
+  : row;
+const shown = flagged ?? row;
+const value = (r: MetricRow) => `${formatValue(r.value, r.unit)} (${r.year})`;
+const figure = change
+  ? `${value(change.from)}, then ${value(change.to)}`
+  : value(row);
 ---
 
-<details class="provenance" id={id}>
-  <summary>Source: {row.source_name} ({row.year})</summary>
+<details class:list={["provenance", { "provenance-i": compact }]} id={id}>
+  <summary>
+    {
+      compact ? (
+        <>
+          <span class="i" aria-hidden="true">
+            i
+          </span>
+          <span class="visually-hidden">
+            Source: {row.source_name} ({years}), {row.area_name}
+          </span>
+        </>
+      ) : exact ? (
+        `${row.area_name}: ${figure}`
+      ) : (
+        `Source: ${row.source_name} (${years})`
+      )
+    }
+  </summary>
   <dl>
     <dt>Source</dt>
     <dd data-field="source">
       <a href={row.source_url}>{row.source_name}</a>, {row.source_publisher}
     </dd>
+    {
+      change && (
+        <>
+          <dt>Calculated from</dt>
+          <dd data-field="calculated-from">
+            {figure}. This site works out the percentage change.
+          </dd>
+        </>
+      )
+    }
     <dt>Year</dt>
-    <dd data-field="year">{row.year}</dd>
+    <dd data-field="year">{years}</dd>
     <dt>Geography used</dt>
     <dd data-field="geography">{row.geography_used}</dd>
     <dt>Method</dt>
     <dd data-field="method">{row.method}</dd>
     <dt>Flag</dt>
     <dd data-field="flag">
-      {row.flag}{row.flag_note ? ` — ${row.flag_note}` : ""}
+      {shown.flag}{shown.flag_note ? ` — ${shown.flag_note}` : ""}
     </dd>
     <dt>Retrieved</dt>
     <dd>{formatDate(row.retrieved_at)}</dd>

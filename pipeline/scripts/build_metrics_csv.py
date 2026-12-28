@@ -136,6 +136,7 @@ from cholsey_pipeline.registry import (
     load_geography,
     load_metrics,
     load_sources,
+    load_stories,
     load_tile_groups,
 )
 from cholsey_pipeline.validate.data_quality import (
@@ -980,7 +981,10 @@ def main() -> None:
     write_json(build_metrics_json(df), METRICS_JSON_PATH)
     write_json(build_sources_json(df, sources), SOURCES_JSON_PATH)
     write_json(build_areas_json(geography), AREAS_JSON_PATH)
-    write_json(build_metric_config_json(metrics, load_tile_groups()), METRIC_CONFIG_JSON_PATH)
+    write_json(
+        build_metric_config_json(metrics, load_tile_groups(), load_stories()),
+        METRIC_CONFIG_JSON_PATH,
+    )
     print(f"\nWrote {len(df)} rows to {METRICS_CSV_PATH}")
     print(f"Wrote {README_PATH}")
     print(f"Wrote {METRICS_JSON_PATH}, {SOURCES_JSON_PATH}, {AREAS_JSON_PATH}")

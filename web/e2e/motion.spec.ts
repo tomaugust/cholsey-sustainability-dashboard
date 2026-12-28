@@ -4,11 +4,12 @@ test("counted numbers end on exactly the formatted data value", async ({
   page,
 }) => {
   await page.goto("");
-  await page.locator(".tiles").scrollIntoViewIfNeeded();
+  for (const strip of await page.locator(".strip").all())
+    await strip.scrollIntoViewIfNeeded();
   await page.waitForFunction(
     () => {
       const els = [
-        ...document.querySelectorAll<HTMLElement>(".tile [data-countup]"),
+        ...document.querySelectorAll<HTMLElement>(".strip [data-countup]"),
       ];
       return (
         els.length > 5 &&
@@ -32,7 +33,7 @@ test("reduced motion shows everything immediately", async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto("");
   await expect(page.locator(".strip").first()).toHaveClass(/\bin\b/);
-  await expect(page.locator("h2#b-act")).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-story]").last()).toHaveCSS("opacity", "1");
   await ctx.close();
 });
 
@@ -40,7 +41,10 @@ test("year scrubber moves the cursor and reads out sourced figures", async ({
   page,
 }) => {
   await page.goto("metrics/home_energy/");
-  const fig = page.locator("figure.chart[data-chart=trend]").first();
+  await page.locator("[data-detail] > summary").click();
+  const fig = page
+    .locator("figure.chart[data-chart=trend][data-scope=all]")
+    .first();
   const scrub = fig.locator("[data-scrub]");
   await expect(scrub).toBeVisible();
   const input = scrub.locator("input");
@@ -60,18 +64,41 @@ test("year scrubber moves the cursor and reads out sourced figures", async ({
   await expect(scrub.locator(".play")).toHaveText("Play");
 });
 
-test("strips on the home page keep one marker per reference point with provenance", async ({
+test("each home story compares Cholsey, the district and England, with provenance", async ({
   page,
 }) => {
   await page.goto("");
   const strips = page.locator(".strip");
-  expect(await strips.count()).toBe(6);
+  expect(await strips.count()).toBe(3);
   for (const strip of await strips.all()) {
-    const ids = await strip
-      .locator(".strip-track [data-prov-id]")
-      .evaluateAll((els) => els.map((e) => e.getAttribute("data-prov-id")));
-    expect(ids.length).toBeGreaterThanOrEqual(2);
-    for (const id of ids)
+    const rows = await strip.locator(".strip-row").evaluateAll((els) =>
+      els.map((e) => ({
+        role: e.getAttribute("data-role"),
+        id: e.querySelector("[data-prov-id]")?.getAttribute("data-prov-id"),
+      })),
+    );
+    expect(rows.map((r) => r.role)).toEqual([
+      "subject",
+      "district",
+      "national",
+    ]);
+    for (const { id } of rows)
       await expect(page.locator(`[id="${id}"].provenance`)).toHaveCount(1);
   }
+});
+
+test("bars still show if the script files never load", async ({ page }) => {
+  await page.route("**/*.js", (r) => r.abort());
+  await page.goto("");
+  await expect
+    .poll(
+      () =>
+        page
+          .locator(".strip-bar")
+          .evaluateAll((els) =>
+            els.every((e) => e.getBoundingClientRect().width > 0),
+          ),
+      { timeout: 8000 },
+    )
+    .toBe(true);
 });

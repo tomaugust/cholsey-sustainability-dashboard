@@ -50,8 +50,19 @@ export interface Source {
   [key: string]: unknown;
 }
 
+/** How far a figure can be trusted for a better/worse verdict (ADR-0020). */
+export type Reliability = "normal" | "undercount" | "ward_level";
+export type PlainRule =
+  "change_since_first" | "one_in_n" | "percent" | "m2_each";
+
 export interface MetricDef {
   label: string;
+  /** Everyday name used in headings, map buttons and generated sentences. */
+  short_label: string;
+  /** What one bar of the comparison shows, in plain words. */
+  measure: string;
+  plain: { rule: PlainRule; noun: string };
+  reliability?: Reliability;
   unit: string;
   direction: Direction;
   similar_band_pct?: number;
@@ -64,7 +75,15 @@ export interface Tile {
   metrics: string[];
 }
 
+export interface Story {
+  id: string;
+  /** First metric is the headline, the rest are supporting lines. */
+  metrics: string[];
+  map_metric: string;
+}
+
 export interface MetricConfig {
+  stories: Story[];
   metrics: Record<string, MetricDef>;
   tiles: Tile[];
 }

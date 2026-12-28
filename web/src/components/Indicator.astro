@@ -1,40 +1,24 @@
 ---
-import {
-  dataset,
-  getLatest,
-  getReferenceRows,
-  SUBJECT_CODE,
-} from "../lib/data";
-import { compareRows, verdictIcon, verdictText } from "../lib/compare";
+import { dataset, getLatest, SUBJECT_CODE } from "../lib/data";
+import { relationIcon } from "../lib/compare";
+import { relations, verdictLine } from "../lib/story";
 
 interface Props {
   metricId: string;
 }
 const { metricId } = Astro.props;
-const def = dataset.config.metrics[metricId];
-const cholsey = getLatest(metricId, SUBJECT_CODE);
-const { district, national } = getReferenceRows(metricId);
-const band = def.similar_band_pct ?? 10;
-const items = [
-  { name: "South Oxfordshire", ref: district },
-  { name: "England", ref: national },
-].map((i) => ({ ...i, c: compareRows(cholsey, i.ref, def.direction, band) }));
-const fmtDiff = (d: number) =>
-  Math.abs(d) < 0.5 ? "<1% difference" : `${d > 0 ? "+" : ""}${d.toFixed(0)}%`;
+const items = getLatest(metricId, SUBJECT_CODE, dataset)
+  ? relations(metricId)
+  : [];
+const first = items[0]?.relation ?? "not_rated";
+// One colour and icon only when both comparisons agree; the words always say it.
+const overall = items.every((i) => i.relation === first) ? first : "mixed";
 ---
 
-<ul class="indicators">
+<p class={`verdict verdict-${overall}`} data-verdict={overall}>
   {
-    items.map(({ name, ref, c }) => (
-      <li class={`indicator indicator-${c.verdict}`} data-verdict={c.verdict}>
-        <span aria-hidden="true">{verdictIcon(c.verdict)}</span>
-        {verdictText(c.verdict, name)}
-        {c.diffPct !== undefined && ref && ` (${fmtDiff(c.diffPct)})`}
-        {ref &&
-          cholsey &&
-          ref.year !== cholsey.year &&
-          ` — ${name} figure is for ${ref.year}`}
-      </li>
-    ))
-  }
-</ul>
+    ["better", "similar", "worse"].includes(overall) && (
+      <span aria-hidden="true">{relationIcon(first)} </span>
+    )
+  }{verdictLine(metricId)}
+</p>

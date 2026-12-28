@@ -41,6 +41,14 @@ const refStyle = (role: string) =>
   role === "district"
     ? { stroke: CHART.district, dash: "6 3" }
     : { stroke: CHART.national, dash: "2 3" };
+// Parishes measured by the same ward necessarily show the same figure.
+const own = rows.find((r) => r.area_role === "subject");
+const sameWard =
+  def.reliability === "ward_level"
+    ? parishes.filter(
+        (r) => r !== own && r.geography_used === own?.geography_used,
+      )
+    : [];
 const tableRows = [...parishes, ...refs];
 ---
 
@@ -105,8 +113,7 @@ const tableRows = [...parishes, ...refs];
               fill={subject ? CHART.cholsey : CHART.comparatorBar}
             />
             <text x={x(r.value) + 4} y={yy + 19} font-size="13" fill="#222">
-              {formatNumber(r.value)}
-              {r.flag !== "none" ? "*" : ""}
+              {(r.flag !== "none" ? "~" : "") + formatNumber(r.value)}
             </text>
           </g>
         );
@@ -144,7 +151,7 @@ const tableRows = [...parishes, ...refs];
   <ul class="legend">
     <li>Green bar: Cholsey</li>
     <li>Grey bars: comparator parishes</li>
-    <li>* Estimate or partial coverage (see the data table)</li>
+    <li>~ Estimate or partial coverage (see the data table)</li>
     {
       refs.map((r) => (
         <li data-legend={r.area_code}>
@@ -168,6 +175,14 @@ const tableRows = [...parishes, ...refs];
   {
     missing.length > 0 && (
       <p class="slot">No data available for: {missing.join(", ")}.</p>
+    )
+  }
+  {
+    sameWard.length > 0 && (
+      <p class="slot" data-same-ward>
+        {sameWard.map((r) => r.area_name).join(", ")} are measured in the same
+        ward as Cholsey, so they show the same figure.
+      </p>
     )
   }
   <div class="chart-detail" aria-live="polite">

@@ -4,11 +4,9 @@ status: draft
 reviewed_by: null
 reviewed_on: null
 what_this_means: |
-  This shows how much gas the average home meter uses in a year, measured in kilowatt hours, or kWh. Most of it is used for heating and hot water.
+  This is the gas an average home uses in a year, mostly for heating and hot water. Burning it gives off carbon dioxide, so less is better.
 
-  Gas gives off carbon dioxide when it burns, so using less is better for the climate and for bills. The best ways to cut it are to stop heat escaping, with loft and wall insulation, and later to swap a gas boiler for a heat pump.
-
-  Gas use changes with the weather and with energy prices, so a cold winter or a price rise can move the figure. Parish figures are estimates made from small neighbourhood areas.
+  The figures are adjusted for the weather, so a mild winter should not explain a fall. Insulation cuts gas use for good, and a heat pump can replace the gas boiler.
 opportunities:
   - title: Find ways to save energy at home
     description: The government's energy efficiency tool suggests improvements, such as insulation, and points to any grants you may be able to get.

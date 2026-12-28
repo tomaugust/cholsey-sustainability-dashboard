@@ -4,8 +4,8 @@
 const UNIT_LABELS: Record<string, string> = {
   "%": "%",
   m2_per_resident: "m² per resident",
-  "kWh/meter/year": "kWh per meter per year",
-  "%_of_dwellings": "% of dwellings",
+  "kWh/meter/year": "kWh per home per year",
+  "%_of_dwellings": "% of homes",
 };
 
 export function formatLatestYearLabel(year: number): string {
@@ -19,8 +19,7 @@ export function formatUnit(unit: string): string {
 /** Thousands separators; whole numbers above 100, else one decimal
  * (two below 10, so small uptake percentages stay legible). */
 export function formatNumber(value: number): string {
-  const abs = Math.abs(value);
-  const digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+  const digits = digitsFor(value);
   return new Intl.NumberFormat("en-GB", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
@@ -40,6 +39,24 @@ const FLAG_LABELS: Record<string, string> = {
   partial_coverage: "Partial coverage",
 };
 
+const SHORT_SUFFIX: Record<string, string> = {
+  "%": "%",
+  "%_of_dwellings": "%",
+  m2_per_resident: " m²",
+  "kWh/meter/year": " kWh",
+};
+
+/** The unit as a short suffix, for places that already say what is measured. */
+export function shortSuffix(unit: string): string {
+  return SHORT_SUFFIX[unit] ?? ` ${unit}`;
+}
+
+/** Decimal places formatNumber uses, so a counted number can match it. */
+export function digitsFor(value: number): number {
+  const abs = Math.abs(value);
+  return abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+}
+
 /** Reader-facing label for a provenance flag ("" when there is none). */
 export function flagLabel(flag: string | undefined): string {
   return flag && flag !== "none" ? (FLAG_LABELS[flag] ?? flag) : "";
@@ -54,8 +71,7 @@ export function formatParts(
   value: number,
   unit: string,
 ): { num: string; suffix: string; digits: number } {
-  const abs = Math.abs(value);
-  const digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+  const digits = digitsFor(value);
   const num = formatNumber(value);
   const label = formatUnit(unit);
   return { num, suffix: label === "%" ? "%" : ` ${label}`, digits };

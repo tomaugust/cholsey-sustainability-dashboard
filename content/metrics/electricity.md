@@ -4,11 +4,9 @@ status: draft
 reviewed_by: null
 reviewed_on: null
 what_this_means: |
-  This shows how much electricity the average home meter uses in a year. It is measured in kilowatt hours, or kWh. One kWh runs a one-bar electric heater for an hour.
+  This is the electricity an average home uses in a year. Using less saves money and cuts carbon.
 
-  Using less electricity saves money and cuts carbon, especially when the grid still burns some gas. A lower figure is better. Moving heating and cars to electricity will push the figure up. So the long-term goal is cleaner electricity, not just less.
-
-  Parish figures are worked out from small neighbourhood areas that only partly match the parish edge, so they are estimates.
+  Electric cars and heat pumps will push the figure up. That is fine if they replace petrol and gas, and if more of our power is clean.
 opportunities:
   - title: Advice on making your home cosier
     description: Cosy Homes Oxfordshire gives independent advice on insulation, heating and other upgrades, with real examples of Oxfordshire homes.

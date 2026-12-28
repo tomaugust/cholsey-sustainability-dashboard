@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { JSON_SCHEMA, load } from "js-yaml";
+import { dataset } from "./data";
 
 export interface Opportunity {
   title: string;
@@ -20,6 +21,8 @@ export interface MetricContent {
   reviewed_by: string | null;
   reviewed_on: string | null;
   what_this_means: string;
+  /** Short warning shown with the figure; required for weaker data. */
+  caveat: string | null;
   opportunities: Opportunity[];
 }
 
@@ -41,8 +44,9 @@ export interface MethodologyContent {
 export interface HomeContent {
   status: ContentStatus;
   title: string;
-  lede: string;
-  beats: Array<{ id: string; heading: string; text: string }>;
+  stories: Array<{ id: string; heading: string }>;
+  see_where: { heading: string; text: string };
+  how_we_know: string;
 }
 
 export class ContentError extends Error {}
@@ -121,6 +125,14 @@ export function validateMetricContent(
   if (!isStr(d.what_this_means))
     throw new ContentError(`${name}: what_this_means is required`);
   noDigits(d.what_this_means, `${name}: what_this_means`);
+  if (d.caveat !== undefined && !isStr(d.caveat))
+    throw new ContentError(`${name}: caveat must be text`);
+  const reliability = dataset.config.metrics[metricId]?.reliability ?? "normal";
+  if (reliability !== "normal" && !isStr(d.caveat))
+    throw new ContentError(
+      `${name}: caveat is required (reliability is ${reliability})`,
+    );
+  if (isStr(d.caveat)) noDigits(d.caveat, `${name}: caveat`);
   const opps = d.opportunities;
   if (!Array.isArray(opps) || opps.length < 2 || opps.length > 4) {
     throw new ContentError(`${name}: needs 2-4 opportunities`);
@@ -147,6 +159,7 @@ export function validateMetricContent(
     reviewed_by: (d.reviewed_by as string | null) ?? null,
     reviewed_on: (d.reviewed_on as string | null) ?? null,
     what_this_means: d.what_this_means.trim(),
+    caveat: isStr(d.caveat) ? d.caveat.trim() : null,
     opportunities: opps as Opportunity[],
   };
 }
@@ -204,23 +217,37 @@ export function validateMethodology(raw: string): MethodologyContent {
 export function validateHome(raw: string): HomeContent {
   const d = parseFrontMatter(raw, "content/home.md");
   const status = checkStatus(d, "content/home.md");
-  if (!isStr(d.title) || !isStr(d.lede))
-    throw new ContentError("home: title and lede are required");
-  noDigits(`${d.title} ${d.lede}`, "home");
-  const beats = d.beats;
-  if (!Array.isArray(beats) || beats.length !== 4)
-    throw new ContentError("home: needs exactly 4 beats");
-  for (const b of beats as Array<Record<string, unknown>>) {
-    if (!isStr(b.id) || !isStr(b.heading) || !isStr(b.text)) {
-      throw new ContentError("home: each beat needs id, heading and text");
-    }
-    noDigits(`${b.heading} ${b.text}`, "home");
-  }
+  const where = d.see_where as Record<string, unknown> | undefined;
+  if (!isStr(d.title) || !isStr(d.how_we_know))
+    throw new ContentError("home: title and how_we_know are required");
+  if (!isStr(where?.heading) || !isStr(where?.text))
+    throw new ContentError("home: see_where needs a heading and text");
+  const stories = d.stories as Array<Record<string, unknown>>;
+  const ids = dataset.config.stories.map((s) => s.id);
+  if (
+    !Array.isArray(stories) ||
+    stories.some((s) => !isStr(s.heading)) ||
+    [...stories.map((s) => s.id)].sort().join() !== [...ids].sort().join()
+  )
+    throw new ContentError(
+      `home: needs one heading for each story (${ids.join(", ")})`,
+    );
+  noDigits(
+    [
+      d.title,
+      d.how_we_know,
+      where.heading,
+      where.text,
+      ...stories.map((s) => s.heading),
+    ].join(" "),
+    "home",
+  );
   return {
     status,
     title: d.title,
-    lede: d.lede,
-    beats: beats as HomeContent["beats"],
+    stories: stories as HomeContent["stories"],
+    see_where: where as HomeContent["see_where"],
+    how_we_know: d.how_we_know,
   };
 }
 
@@ -236,3 +263,14 @@ export const loadMethodology = () =>
 export const loadHome = () => validateHome(read("home.md"));
 export const loadAbout = () => validateAbout(read("about.md"));
 export const readContentFile = read;
+
+/** True while any wording is still waiting for approval (ADR-0016). */
+export function anyDraft(): boolean {
+  return [
+    loadHome(),
+    loadAbout(),
+    loadGlossary(),
+    loadMethodology(),
+    ...Object.keys(dataset.config.metrics).map(loadMetricContent),
+  ].some((c) => c.status === "draft");
+}

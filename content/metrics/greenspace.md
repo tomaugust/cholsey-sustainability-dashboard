@@ -4,11 +4,10 @@ status: draft
 reviewed_by: null
 reviewed_on: null
 what_this_means: |
-  Accessible green space is land the public can use, such as parks, playing fields, play areas and sports facilities. The dashboard shows how much there is for each resident.
+  This is land the public can use, such as parks, playing fields and play areas, shared out between everyone who lives here.
 
-  Green space helps people stay active, meet neighbours and feel calmer. It also gives wildlife room to live and helps soak up rain. A higher figure is better.
-
-  We add up mapped sites that the public can use inside the parish. The map data leaves out open countryside and common land. We also do not count allotments, churchyards, cemeteries or golf courses. So the figure is more likely to be too low than too high. We do not measure how good a site is, or how easy it is to get to from your front door.
+  Green space helps people stay active, meet neighbours and feel calmer. It also gives wildlife room to live.
+caveat: The map misses common land, so the real figure is probably higher.
 opportunities:
   - title: Protect a favourite green space
     description: Fields in Trust helps communities give their local parks and playing fields lasting legal protection.

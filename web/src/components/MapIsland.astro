@@ -17,7 +17,7 @@ import ValueWithProvenance from "./ValueWithProvenance.astro";
 import Indicator from "./Indicator.astro";
 
 interface Props {
-  /** "home" shows the overview plus every metric layer; otherwise the listed metric ids. */
+  /** Metric ids to show; without it, the overview plus one layer per home story. */
   metrics?: string[];
   heading: string;
   intro?: string;
@@ -27,7 +27,6 @@ const layers: LayerConfig[] = metrics
   ? metrics.map((m) => buildLayer(m))
   : buildHomeLayers();
 const poster = buildPoster(parishesJson.features as never, metaJson.bbox_uv);
-const attribution = metaJson.sources.map((s) => s.attribution).join(" · ");
 const tileMetrics = dataset.config.tiles.flatMap((t) => t.metrics);
 const urls = {
   meta: metaUrl,
@@ -100,7 +99,10 @@ const ctx = (layerId: string) => `map-${layerId}`;
         <div class="map-pins" data-layer-pins={l.id} hidden={l.id !== first}>
           {l.items.map((item) => {
             const metric = l.id === "overview" ? undefined : l.id;
-            const row = metric ? getLatest(metric, item.code) : undefined;
+            const row =
+              metric && !item.sameWard
+                ? getLatest(metric, item.code)
+                : undefined;
             const pos = poster.items.find((p) => p.code === item.code)!;
             const id = row ? provId(ctx(l.id), row) : undefined;
             return (
@@ -120,11 +122,19 @@ const ctx = (layerId: string) => `map-${layerId}`;
                 <span class="pin-name">{item.name}</span>
                 {row ? (
                   <span class="pin-value" data-value data-prov-id={id}>
+                    {row.flag !== "none" ? "~" : ""}
                     {item.label}
-                    {row.flag !== "none" ? "*" : ""}
                   </span>
                 ) : l.id !== "overview" ? (
-                  <span class="pin-value pin-none">No data</span>
+                  <span
+                    class={
+                      item.sameWard
+                        ? "pin-value pin-shared"
+                        : "pin-value pin-none"
+                    }
+                  >
+                    {item.label}
+                  </span>
                 ) : null}
               </button>
             );
@@ -154,7 +164,7 @@ const ctx = (layerId: string) => `map-${layerId}`;
                 <div class="card-list">
                   {tileMetrics.map((m) => (
                     <ValueWithProvenance
-                      label={dataset.config.metrics[m].label}
+                      label={dataset.config.metrics[m].short_label}
                       row={getLatest(m, SUBJECT_CODE)}
                       ctx={ctx("overview")}
                     />
@@ -166,7 +176,11 @@ const ctx = (layerId: string) => `map-${layerId}`;
                 </p>
               ) : (
                 <>
-                  <p class="slot">{l.title}</p>
+                  <p class="slot">
+                    {l.title}
+                    {item.sameWard &&
+                      ": measured in the same ward as Cholsey, so it has the same figure"}
+                  </p>
                   <ValueWithProvenance
                     label={item.name}
                     row={row}
@@ -196,23 +210,19 @@ const ctx = (layerId: string) => `map-${layerId}`;
     <button type="button" class="map-start" hidden data-map-start
       >Explore in 3D</button
     >
-    <p class="map-legend" data-map-legend>
-      {
-        [
-          layers[0].unit ? `${layers[0].title}: ${layers[0].unit}` : "",
-          layers[0].note,
-        ]
-          .filter(Boolean)
-          .join(". ")
-      }
-    </p>
+    <p
+      class="map-legend"
+      data-map-legend
+      set:text={[
+        layers[0].unit ? `${layers[0].title}: ${layers[0].unit}` : "",
+        layers[0].note,
+      ]
+        .filter(Boolean)
+        .join(". ")}
+    />
     <p class="map-status" aria-live="polite" data-map-status></p>
   </div>
-  <p class="map-attribution">
-    {attribution}. Terrain heights are exaggerated. * Estimate or partial
-    coverage; open a pin for details. Drag to turn; Ctrl or Cmd + scroll, or +
-    and -, to zoom.
-  </p>
+  <p class="map-attribution">© OpenStreetMap contributors. ~ Estimate.</p>
   <script
     type="application/json"
     data-map-config
@@ -343,9 +353,12 @@ const ctx = (layerId: string) => `map-${layerId}`;
         );
         const layer = config.layers.find((l) => l.id === id);
         if (legend && layer) {
-          legend.textContent = layer.unit
-            ? `${layer.title}: ${layer.unit}`
-            : "";
+          legend.textContent = [
+            layer.unit ? `${layer.title}: ${layer.unit}` : "",
+            layer.note,
+          ]
+            .filter(Boolean)
+            .join(". ");
         }
         if (handle && layer) handle.setLayer(layer as never);
       };

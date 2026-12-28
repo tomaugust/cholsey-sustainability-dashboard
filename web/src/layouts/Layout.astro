@@ -1,6 +1,10 @@
 ---
 import "../styles/global.css";
-import { href, getTiles, dataset } from "../lib/data";
+import { href, getTiles, dataset, tileName } from "../lib/data";
+import { anyDraft } from "../lib/content";
+import mapMeta from "../data/map/meta.json";
+import DraftNotice from "../components/DraftNotice.astro";
+import NavLinks from "../components/NavLinks.astro";
 import {
   LAUNCHED,
   OGL_TEXT,
@@ -24,8 +28,10 @@ const card = new URL(href("/social-card.png"), Astro.site).toString();
 const refreshed = dataLastRefreshed();
 const nav = [
   { path: "/", label: "Overview" },
-  ...getTiles().map((t) => ({ path: `/metrics/${t.id}/`, label: t.label })),
-  { path: "/compare/", label: "Compare" },
+  ...getTiles().map((t) => ({ path: `/metrics/${t.id}/`, label: tileName(t) })),
+];
+const mapCredits = mapMeta.sources.map((s) => s.attribution).join(" · ");
+const footerNav = [
   { path: "/methodology/", label: "Methodology" },
   { path: "/glossary/", label: "Glossary" },
   { path: "/about/", label: "About" },
@@ -78,25 +84,21 @@ const attributions = [
           <span>Cholsey <small>Sustainability Dashboard</small></span>
         </a>
       </p>
-      <nav aria-label="Main">
-        <ul>
-          {
-            nav.map((n) => (
-              <li>
-                <a
-                  href={href(n.path)}
-                  aria-current={
-                    Astro.url.pathname === href(n.path) ? "page" : undefined
-                  }
-                >
-                  {n.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+      {
+        /* Two copies, one shown at a time by CSS: a row on wide screens, a menu
+          on phones that also works without JavaScript. */
+      }
+      <nav aria-label="Main" class="nav-wide">
+        <NavLinks links={nav} />
       </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main">
+          <NavLinks links={nav} />
+        </nav>
+      </details>
     </header>
+    <DraftNotice status={anyDraft() ? "draft" : "approved"} />
     <main id="main">
       <slot />
     </main>
@@ -139,25 +141,23 @@ const attributions = [
       window.addEventListener("afterprint", () => toggle(false));
     </script>
     <footer>
-      <p>
-        Every figure links to its source; see the <a
-          href={href("/methodology/")}>methodology</a
-        >.
-      </p>
-      <p data-footer-ogl>
-        {OGL_TEXT}
-        <a href={OGL_URL}>Open Government Licence v3.0</a>
-      </p>
-      {attributions.map((t) => <p data-footer-attribution>{t}</p>)}
-      <p>
-        Map data © OpenStreetMap contributors (ODbL). Elevation: Mapzen / AWS
-        Terrain Tiles. Parish boundaries: ONS (OGL v3.0).
-      </p>
+      <nav aria-label="About the data">
+        <NavLinks links={footerNav} />
+      </nav>
       <p>
         Data last refreshed: <time datetime={refreshed}>{refreshed}</time>. Code
         and data are open on
         <a href={REPO_URL}>GitHub</a>.
       </p>
+      <p data-footer-ogl>
+        {OGL_TEXT}
+        <a href={OGL_URL}>Open Government Licence v3.0</a>
+      </p>
+      <details>
+        <summary>Data credits</summary>
+        {attributions.map((t) => <p data-footer-attribution>{t}</p>)}
+        <p>Map: {mapCredits}. Hills on the 3D map are exaggerated.</p>
+      </details>
     </footer>
   </body>
 </html>

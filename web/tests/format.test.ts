@@ -25,7 +25,7 @@ describe("formatNumber", () => {
 describe("formatUnit / formatValue", () => {
   it("maps known units to reader-friendly labels", () => {
     expect(formatUnit("m2_per_resident")).toBe("m² per resident");
-    expect(formatUnit("%_of_dwellings")).toBe("% of dwellings");
+    expect(formatUnit("%_of_dwellings")).toBe("% of homes");
   });
   it("passes unknown units through", () => {
     expect(formatUnit("widgets")).toBe("widgets");
@@ -33,7 +33,7 @@ describe("formatUnit / formatValue", () => {
   it("attaches a bare % directly to the number", () => {
     expect(formatValue(10.4, "%")).toBe("10.4%");
     expect(formatValue(3682.27, "kWh/meter/year")).toBe(
-      "3,682 kWh per meter per year",
+      "3,682 kWh per home per year",
     );
   });
 });

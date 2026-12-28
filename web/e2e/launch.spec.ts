@@ -64,7 +64,6 @@ test("sitemap lists every page", async ({ page }) => {
   for (const p of [
     "metrics/canopy/",
     "metrics/home_energy/",
-    "compare/",
     "methodology/",
     "glossary/",
     "about/",
@@ -118,6 +117,7 @@ test("the lazily loaded 3D chunk, with its baked assets, is under 450 KB (gzip e
     /\/_astro\/(scene|terrain|imagery|parishes|greenspace|meta)\./.test(u),
   );
   await page.goto("", { waitUntil: "load" });
+  await page.locator("[data-map-island]").scrollIntoViewIfNeeded();
   await page.waitForSelector(
     "[data-map-island][data-state=ready], [data-map-island][data-state=fallback]",
     {

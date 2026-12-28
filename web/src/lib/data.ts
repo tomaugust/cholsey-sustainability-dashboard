@@ -29,6 +29,14 @@ export function getTile(id: string, ds: Dataset = dataset): Tile | undefined {
   return ds.config.tiles.find((t) => t.id === id);
 }
 
+/** Everyday name for a topic page: a single metric's short label, or the
+ * group's own label. */
+export function tileName(tile: Tile, ds: Dataset = dataset): string {
+  return tile.metrics.length === 1
+    ? ds.config.metrics[tile.metrics[0]].short_label
+    : tile.label;
+}
+
 /** All years for one area and metric, oldest first. */
 export function getSeries(
   metricId: string,

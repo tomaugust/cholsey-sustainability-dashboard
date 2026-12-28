@@ -8,11 +8,11 @@ For each item please say: approve, or what to change.
 
 ### What this means
 
-Tree canopy cover is the share of the land that is shaded by the leaves and branches of trees when you look down from above.
+Tree cover is the share of the land shaded by leaves and branches when you look down from above.
 
-Trees take in carbon dioxide, cool hot streets, soak up heavy rain and give homes to birds, insects and other wildlife. A higher share is better.
+Trees take in carbon dioxide, cool hot streets, soak up heavy rain and give homes to wildlife. More is better.
 
-This figure comes from a survey of the whole local ward, so it is an estimate for the parish, not a count of trees. Where the survey only covers one year, the dashboard cannot yet show whether cover is going up or down.
+**Caveat:** Measured for the whole ward, so only a guide.
 
 ### Opportunities
 
@@ -26,11 +26,9 @@ This figure comes from a survey of the whole local ward, so it is an estimate fo
 
 ### What this means
 
-This shows how much electricity the average home meter uses in a year. It is measured in kilowatt hours, or kWh. One kWh runs a one-bar electric heater for an hour.
+This is the electricity an average home uses in a year. Using less saves money and cuts carbon.
 
-Using less electricity saves money and cuts carbon, especially when the grid still burns some gas. A lower figure is better. Moving heating and cars to electricity will push the figure up. So the long-term goal is cleaner electricity, not just less.
-
-Parish figures are worked out from small neighbourhood areas that only partly match the parish edge, so they are estimates.
+Electric cars and heat pumps will push the figure up. That is fine if they replace petrol and gas, and if more of our power is clean.
 
 ### Opportunities
 
@@ -44,11 +42,9 @@ Parish figures are worked out from small neighbourhood areas that only partly ma
 
 ### What this means
 
-This shows how much gas the average home meter uses in a year, measured in kilowatt hours, or kWh. Most of it is used for heating and hot water.
+This is the gas an average home uses in a year, mostly for heating and hot water. Burning it gives off carbon dioxide, so less is better.
 
-Gas gives off carbon dioxide when it burns, so using less is better for the climate and for bills. The best ways to cut it are to stop heat escaping, with loft and wall insulation, and later to swap a gas boiler for a heat pump.
-
-Gas use changes with the weather and with energy prices, so a cold winter or a price rise can move the figure. Parish figures are estimates made from small neighbourhood areas.
+The figures are adjusted for the weather, so a mild winter should not explain a fall. Insulation cuts gas use for good, and a heat pump can replace the gas boiler.
 
 ### Opportunities
 
@@ -62,11 +58,11 @@ Gas use changes with the weather and with energy prices, so a cold winter or a p
 
 ### What this means
 
-Accessible green space is land the public can use, such as parks, playing fields, play areas and sports facilities. The dashboard shows how much there is for each resident.
+This is land the public can use, such as parks, playing fields and play areas, shared out between everyone who lives here.
 
-Green space helps people stay active, meet neighbours and feel calmer. It also gives wildlife room to live and helps soak up rain. A higher figure is better.
+Green space helps people stay active, meet neighbours and feel calmer. It also gives wildlife room to live.
 
-We add up mapped sites that the public can use inside the parish. The map data leaves out open countryside and common land. We also do not count allotments, churchyards, cemeteries or golf courses. So the figure is more likely to be too low than too high. We do not measure how good a site is, or how easy it is to get to from your front door.
+**Caveat:** The map misses common land, so the real figure is probably higher.
 
 ### Opportunities
 
@@ -80,11 +76,9 @@ We add up mapped sites that the public can use inside the parish. The map data l
 
 ### What this means
 
-A heat pump heats a home by moving heat from the air or ground outside. It uses much less energy than a gas boiler for the same warmth, and it can run on clean electricity.
+A heat pump warms a home with heat from the air outside. It uses much less energy than a gas boiler and can run on clean power.
 
-This shows the share of homes with a heat pump installed by a certified installer. A higher share is better, because heat pumps are the main way to stop heating homes with gas.
-
-The source only counts air source heat pumps certified under the MCS scheme. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes, where a few installations make a big difference.
+We count air source systems fitted by certified installers and compare them with the number of homes at the last Census. In small villages a few homes can change the figure a lot.
 
 ### Opportunities
 
@@ -98,16 +92,14 @@ The source only counts air source heat pumps certified under the MCS scheme. We 
 
 ### What this means
 
-Solar PV panels turn sunlight into electricity. This shows the share of homes that have panels installed by a certified installer.
+Solar panels turn sunlight into electricity. More panels mean more clean power made close to where it is used.
 
-More panels mean more clean power made close to where it is used. A higher share is better.
-
-The source only counts installations certified under the MCS scheme, so older or uncertified systems are missed. We divide each parish's count by its number of households at the last Census. A home with more than one system, or one built since the Census, can push the figure up. Parish figures are marked as estimates for these reasons, and are least reliable for the smallest parishes.
+We count systems fitted by certified installers and compare them with the number of homes at the last Census. In small villages a few homes can change the figure a lot.
 
 ### Opportunities
 
-- [Get paid for the power you export](https://www.gov.uk/feed-in-tariffs/smart-export-guarantee) (GOV.UK): Under the Smart Export Guarantee, energy suppliers pay you for extra solar electricity you send back to the grid. _Last checked 2026-10-03._
 - [Find a certified installer](https://www.mcscertified.com/find-an-installer/) (MCS): Use the MCS directory to find installers who meet the national standard. _Last checked 2026-10-03._
+- [Get paid for the power you export](https://www.gov.uk/feed-in-tariffs/smart-export-guarantee) (GOV.UK): Under the Smart Export Guarantee, energy suppliers pay you for extra solar electricity you send back to the grid. _Last checked 2026-10-03._
 - [Community-owned solar](https://www.lowcarbonhub.org/) (Low Carbon Hub): Low Carbon Hub helps Oxfordshire communities set up and share in local renewable energy projects. _Last checked 2026-10-03._
 
 **Feedback:** 
@@ -116,7 +108,7 @@ The source only counts installations certified under the MCS scheme, so older or
 
 This dashboard shows how Cholsey is doing on trees, green space, home energy and the move to cleaner heating. It compares the parish with nearby parishes, South Oxfordshire and England, and links each measure to things you can do.
 
-Every number comes from public open data, and each one can be traced to its source. Select the source line under any figure to see who published it, which area and year it covers, and how it was worked out. Figures marked as estimates have been calculated for the parish from data published for other areas.
+Every number comes from public open data, and each one can be traced to its source. Tap the i beside a figure, or open the sources under it, to see who published it, which area and year it covers, and how it was worked out. Figures marked as estimates have been calculated for the parish from data published for other areas.
 
 The dashboard is a community project and is not an official statement by Cholsey Parish Council. The wording on the pages is a draft until it has been reviewed.
 
@@ -128,12 +120,13 @@ The code, data and decisions behind the dashboard are open and can be read on Gi
 
 **How is Cholsey doing?**
 
-Trees, green space and the energy we use at home, compared with nearby parishes, South Oxfordshire and England.
+The sentences and figures under each heading are generated from the data; please check them on the live page.
 
-- **Where Cholsey stands**: The latest figure for each measure, with the year it comes from.
-- **How it compares**: Each figure beside South Oxfordshire and England. Better can mean higher or lower, depending on the measure.
-- **How it is changing**: Where a source publishes several years, you can see which way things are heading.
-- **What you can do**: Local schemes, groups and grants linked to each measure.
+- Story heading: **Energy at home**
+- Story heading: **Clean energy**
+- Story heading: **Trees and green space**
+- **See where**: Tap a village. In small ones, a few homes sway the figures.
+- Every figure comes from public data. The ~ sign marks an estimate.
 
 **Feedback:** 
 
@@ -159,13 +152,19 @@ We add up the area of mapped public green space inside each boundary and divide 
 
 ### Solar panels and heat pumps
 
-The Microgeneration Certification Scheme (MCS) counts certified installations. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
+The Microgeneration Certification Scheme (MCS) counts certified installations. For heat pumps we count air source systems only. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
 
 The parish counts were supplied by MCS. The household numbers come from small census areas that fit each parish only roughly, so parish figures are estimates, and the smallest parishes are the least reliable. A home with more than one system, or one built since the Census, can push a figure up. The latest year is a part year.
 
 ### How we compare areas
 
 Each figure is compared with the district and with England using the most recent year available for each. The label reads better, similar or worse, taking into account whether a higher or lower figure is good for that measure. Figures within a small margin of each other count as similar. When the two years differ, the page says so.
+
+Some data is too rough for that kind of verdict. Tree cover is measured for a whole ward, and the green space map misses some kinds of land. For these we only say higher or lower.
+
+### Everyday wording
+
+Headlines round the figures so they are easy to picture, such as one home in so many. The exact figure is always in the sources. A change over time compares the first and last years that Cholsey, South Oxfordshire and England all have. The energy figures are published for each meter, and we call a meter a home. The gas figures are adjusted by the publisher for the weather.
 
 ### Missing data
 
@@ -178,7 +177,7 @@ We never fill gaps by guessing. If a source has no figure for an area or year, t
 - **Tree canopy cover**: The share of land shaded by tree leaves and branches when seen from above.
 - **Accessible green space**: Mapped parks, playing fields, play areas and similar sites that the public can use.
 - **kWh (kilowatt hour)**: A unit of energy. One kWh runs a one-bar electric heater for an hour.
-- **Meter**: A household electricity or gas supply point. Consumption figures are given per meter.
+- **Meter**: A household electricity or gas supply point. Energy figures are published for each meter, and the site calls a meter a home.
 - **Solar PV**: Panels that turn sunlight into electricity.
 - **Heat pump**: A device that heats a home by moving heat from the air or ground outside.
 - **MCS**: The Microgeneration Certification Scheme, a national standard for small renewable energy installers. Its records are the source for solar and heat pump counts.
@@ -186,7 +185,7 @@ We never fill gaps by guessing. If a source has no figure for an area or year, t
 - **Comparator**: A nearby parish shown beside Cholsey so you can see how it compares.
 - **District**: South Oxfordshire, the local council area that Cholsey belongs to.
 - **Latest available**: The most recent year the source has published. It is often older than the current year, and the year is always shown.
-- **Better, similar, worse**: Whether Cholsey is clearly better, within a small margin of, or clearly worse than another area, taking into account whether a higher or lower figure is good for that measure.
+- **Better, similar, worse**: Whether Cholsey is clearly better, within a small margin of, or clearly worse than another area, taking into account whether a higher or lower figure is good for that measure. Where the data is rough we only say higher or lower.
 - **Open Government Licence**: The licence that lets anyone reuse most UK public sector data, as long as the source is credited.
 
 **Feedback:** 

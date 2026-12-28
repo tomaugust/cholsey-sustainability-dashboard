@@ -382,3 +382,8 @@ def test_build_metric_config_json_orders_tiles_and_groups_metrics():
     assert "valid_range" not in out["metrics"]["a"]
     assert [t["id"] for t in out["tiles"]] == ["a", "bc"]
     assert out["tiles"][1]["metrics"] == ["b", "c"]
+    assert out["stories"] == []
+    stories = {"x": {"metrics": ["a"], "map_metric": "a"}}
+    assert build_metric_config_json(metrics, groups, stories)["stories"] == [
+        {"id": "x", "metrics": ["a"], "map_metric": "a"}
+    ]

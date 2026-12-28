@@ -1,0 +1,25 @@
+---
+import { href } from "../lib/data";
+
+interface Props {
+  links: Array<{ path: string; label: string }>;
+}
+const { links } = Astro.props;
+---
+
+<ul>
+  {
+    links.map((n) => (
+      <li>
+        <a
+          href={href(n.path)}
+          aria-current={
+            Astro.url.pathname === href(n.path) ? "page" : undefined
+          }
+        >
+          {n.label}
+        </a>
+      </li>
+    ))
+  }
+</ul>

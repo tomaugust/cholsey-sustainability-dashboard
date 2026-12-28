@@ -7,7 +7,6 @@ const routes = [
   "metrics/home_energy/",
   "metrics/solar_pv/",
   "metrics/heat_pump/",
-  "compare/",
   "methodology/",
   "glossary/",
   "about/",
@@ -36,23 +35,28 @@ test("every nav link resolves", async ({ page, request }) => {
   await page.goto("");
   const hrefs = await page
     .locator("nav a")
-    .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-  expect(hrefs.length).toBeGreaterThanOrEqual(10);
+    .evaluateAll((as) => [
+      ...new Set(as.map((a) => (a as HTMLAnchorElement).href)),
+    ]);
+  // Every page is reachable from the header or the footer.
+  expect(hrefs.length).toBe(routes.length);
   for (const h of hrefs) expect((await request.get(h)).status()).toBe(200);
 });
 
-test("compare page shows one comparator column when JS is on", async ({
+test("home page tells three stories, each with an action and a way to more", async ({
   page,
 }) => {
-  await page.goto("compare/");
-  await expect(page.locator("th[data-comparator]:visible")).toHaveCount(1);
-  await page.selectOption("#comparator", { index: 1 });
-  await expect(page.locator("th[data-comparator]:visible")).toHaveCount(1);
-});
-
-test("home page shows five tiles", async ({ page }) => {
   await page.goto("");
-  await expect(page.locator("li.tile")).toHaveCount(5);
+  const cards = page.locator("[data-story]");
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) {
+    await expect(card.locator("[data-headline]")).toHaveCount(1);
+    await expect(card.locator("a.action")).toHaveCount(1);
+    expect(
+      await card.locator('.story-links a[href*="/metrics/"]').count(),
+    ).toBeGreaterThan(0);
+  }
+  await expect(page.locator("[data-answer]")).not.toBeEmpty();
 });
 
 test("each metric page shows its explainer and 2-4 opportunities", async ({
@@ -71,9 +75,13 @@ test("each metric page shows its explainer and 2-4 opportunities", async ({
       expect(
         await s.locator("[data-content=what-this-means] p").count(),
       ).toBeGreaterThan(0);
-      const n = await s.locator("[data-content=opportunities] li").count();
-      expect(n).toBeGreaterThanOrEqual(2);
-      expect(n).toBeLessThanOrEqual(4);
     }
+    // Actions are listed once per page, so metrics that share one don't repeat it.
+    const links = await page
+      .locator("[data-content=opportunities] li a")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    expect(links.length).toBeLessThanOrEqual(4);
+    expect(new Set(links).size).toBe(links.length);
   }
 });

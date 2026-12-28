@@ -2,21 +2,71 @@
 import Layout from "../../layouts/Layout.astro";
 import MetricBlock from "../../components/MetricBlock.astro";
 import MapIsland from "../../components/MapIsland.astro";
-import { getTile, getTiles } from "../../lib/data";
+import TrendChart from "../../components/TrendChart.astro";
+import BarChart from "../../components/BarChart.astro";
+import {
+  dataset,
+  getSeries,
+  getTile,
+  getTiles,
+  SUBJECT_CODE,
+  tileName,
+} from "../../lib/data";
+import { loadMetricContent } from "../../lib/content";
 
 export function getStaticPaths() {
   return getTiles().map((t) => ({ params: { id: t.id } }));
 }
 const tile = getTile(Astro.params.id as string)!;
+const single = tile.metrics.length === 1;
+// Metrics on one page can share an action; list each once.
+const actions = [
+  ...new Map(
+    tile.metrics
+      .flatMap((m) => loadMetricContent(m).opportunities)
+      .map((o) => [o.url, o]),
+  ).values(),
+].slice(0, 4);
 ---
 
-<Layout title={tile.label}>
-  <h1>{tile.label}</h1>
-  <MapIsland
-    metrics={tile.metrics}
-    heading={`${tile.label} across the parishes`}
-  />
-  <div class={tile.metrics.length > 1 ? "side-by-side" : undefined}>
-    {tile.metrics.map((m) => <MetricBlock metricId={m} headingLevel="h2" />)}
+<Layout title={tileName(tile)}>
+  <h1>{tileName(tile)}</h1>
+  <div class:list={[{ pair: !single }]}>
+    {
+      tile.metrics.map((m) => (
+        <MetricBlock metricId={m} showHeading={!single} />
+      ))
+    }
   </div>
+
+  <h2>What you can do</h2>
+  <ul class="opportunities" data-content="opportunities">
+    {
+      actions.map((o) => (
+        <li>
+          <a href={o.url}>{o.title}</a>
+          <p>
+            {o.description} <span class="provider">{o.provider}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <details class="detail" data-detail>
+    <summary>Show the detail: every parish, every year, every source</summary>
+    {
+      tile.metrics.map((m) => (
+        <section>
+          {!single && <h2>{dataset.config.metrics[m].short_label}</h2>}
+          <BarChart metricId={m} />
+          {getSeries(m, SUBJECT_CODE).length > 1 && (
+            <TrendChart metricId={m} scope="all" />
+          )}
+        </section>
+      ))
+    }
+  </details>
+
+  <MapIsland metrics={tile.metrics} heading="See where" />
 </Layout>

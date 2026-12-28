@@ -1,79 +1,89 @@
 ---
-import {
-  dataset,
-  getLatest,
-  getReferenceRows,
-  SUBJECT_CODE,
-} from "../lib/data";
-import { formatUnit } from "../lib/format";
-import ValueWithProvenance from "./ValueWithProvenance.astro";
-import TrendChart from "./TrendChart.astro";
-import BarChart from "./BarChart.astro";
-import Indicator from "./Indicator.astro";
-import DraftNotice from "./DraftNotice.astro";
+/** One metric, answer first: plain headline, verdict, comparison, short trend
+ * and what it means. The full charts are in the page's "Show the detail". */
+import { dataset, getSeries, SUBJECT_CODE } from "../lib/data";
 import { loadMetricContent } from "../lib/content";
+import { cholseyStat } from "../lib/plain";
+import { changeRows, levelRows } from "../lib/strip";
+import ReferenceStrip from "./ReferenceStrip.astro";
+import Provenance from "./Provenance.astro";
+import TrendChart from "./TrendChart.astro";
+import Indicator from "./Indicator.astro";
 
 interface Props {
   metricId: string;
-  headingLevel?: "h2" | "h3";
+  /** Hidden when the page heading already names the metric. */
+  showHeading: boolean;
 }
-const { metricId, headingLevel = "h2" } = Astro.props;
+const { metricId, showHeading } = Astro.props;
 const def = dataset.config.metrics[metricId];
-const Heading = headingLevel;
-const cholsey = getLatest(metricId, SUBJECT_CODE);
-const { district, national } = getReferenceRows(metricId);
 const content = loadMetricContent(metricId);
-const hasComparators = Object.entries(dataset.areas).some(
-  ([code, a]) => a.role === "comparator" && getLatest(metricId, code),
+const s = cholseyStat(metricId);
+const levels = levelRows(metricId, "ref");
+const changed = s?.change ? changeRows(metricId, "chg") : [];
+const own = (changed.length ? changed : levels).find(
+  (r) => r.role === "subject",
 );
+const others = changed.filter((r) => r.role !== "subject");
+const hasTrend = getSeries(metricId, SUBJECT_CODE).length > 1;
 ---
 
-<section aria-labelledby={`m-${metricId}`} data-metric-section={metricId}>
-  <Heading id={`m-${metricId}`}>{def.label}</Heading>
-  <p class="unit">Unit: {formatUnit(def.unit)}</p>
-
-  <div class="reference-points">
-    <ValueWithProvenance label="Cholsey" row={cholsey} ctx="ref" />
-    <ValueWithProvenance
-      label="South Oxfordshire (district)"
-      row={district}
-      ctx="ref"
-    />
-    <ValueWithProvenance label="England" row={national} ctx="ref" />
-  </div>
-  <Indicator metricId={metricId} />
+<section
+  class="metric"
+  aria-labelledby={`m-${metricId}`}
+  data-metric-section={metricId}
+>
+  <h2 id={`m-${metricId}`} class:list={[{ "visually-hidden": !showHeading }]}>
+    {def.short_label}
+  </h2>
   {
-    !hasComparators && (
-      <p class="slot" data-comparator-gap>
-        No comparator-parish data is available for this metric (an accepted
-        source gap, ADR-0007), so only the district is shown beside Cholsey.
+    s && own && (
+      <p class="headline" data-headline data-value data-prov-id={own.provId}>
+        <strong>
+          {s.estimate && <span class="est">~</span>}
+          {s.stat.lead}
+        </strong>{" "}
+        {s.stat.rest}
       </p>
     )
   }
-
-  <h3>Trend</h3>
-  <TrendChart metricId={metricId} />
-
-  <h3>Comparison with other areas</h3>
-  <BarChart metricId={metricId} />
-
-  <h3>What this means</h3>
-  <DraftNotice status={content.status} />
+  {
+    others.length > 0 && (
+      <div class="also">
+        {others.map((r) => (
+          <span
+            data-value
+            data-prov-id={r.provId}
+            set:text={`${r.name}: ${r.estimate ? "~" : ""}${r.text}${r.suffix}`}
+          />
+        ))}
+        <details class="sources">
+          <summary>How these changes are worked out</summary>
+          {changed.map((r) => (
+            <Provenance
+              row={r.change!.to}
+              change={r.change}
+              id={r.provId}
+              exact
+            />
+          ))}
+        </details>
+      </div>
+    )
+  }
+  <ReferenceStrip
+    metricId={metricId}
+    caption={`${def.measure},`}
+    rows={levels}
+    sources
+  />
+  {
+    /* Under the bars, because it compares these levels, not the change above. */
+  }
+  <Indicator metricId={metricId} />
+  {hasTrend && <TrendChart metricId={metricId} scope="core" />}
   <div class="prose" data-content="what-this-means">
     {content.what_this_means.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+    {content.caveat && <p class="caveat">{content.caveat}</p>}
   </div>
-
-  <h3>Opportunities</h3>
-  <ul class="opportunities" data-content="opportunities">
-    {
-      content.opportunities.map((o) => (
-        <li>
-          <a href={o.url}>{o.title}</a>
-          <span class="provider"> ({o.provider})</span>
-          <p>{o.description}</p>
-          <p class="slot">Link last checked {o.last_checked}</p>
-        </li>
-      ))
-    }
-  </ul>
 </section>
