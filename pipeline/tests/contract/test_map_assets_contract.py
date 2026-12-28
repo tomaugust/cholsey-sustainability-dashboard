@@ -8,7 +8,7 @@ import hashlib
 import json
 
 from cholsey_pipeline.metrics.greenspace import ACCESSIBLE_FUNCTION_TYPES
-from cholsey_pipeline.registry import REPO_ROOT, load_geography, load_metrics
+from cholsey_pipeline.registry import REPO_ROOT, load_geography, load_metrics, load_sources
 
 MAP = REPO_ROOT / "web" / "src" / "data" / "map"
 
@@ -54,6 +54,14 @@ def test_greenspace_layer_is_baked_only_when_the_metric_is_on_the_site():
     sites = _json("greenspace.json")["features"]
     assert sites and all(s["function"] in allowed for s in sites)
     assert "Allotments Or Community Growing Spaces" not in allowed
+
+
+def test_boundary_credit_is_the_registry_text():
+    """The parish outlines are always drawn, so their OS and ONS credit must
+    not depend on any metric being on the site."""
+    text = load_sources()["ons_boundaries_parish_bfc"]["attribution_text"]
+    assert "OS data" in text
+    assert text in [s["attribution"] for s in _json("meta.json")["sources"]]
 
 
 def test_every_source_carries_attribution_and_licence():

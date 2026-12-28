@@ -27,7 +27,7 @@ test("3D map loads, switches layer and opens a pin card from the keyboard", asyn
   const card = page.locator("#card-electricity-E04012474");
   await expect(card).toBeVisible();
   await expect(card).toContainText("Source:");
-  await expect(card).toContainText("South Oxfordshire");
+  await expect(card).toContainText("Better than South Oxfordshire");
   await page.keyboard.press("Escape");
   await expect(card).toBeHidden();
   await expect(pin).toBeFocused();

@@ -46,7 +46,7 @@ describe("fixture build", () => {
       );
       // The rounded headline, the exact figure and the wording all follow the data.
       expect(home).toMatch(
-        /<strong>\s*<span class="est">~<\/span>\s*78%\s*<\/strong>\s*homes have solar panels/,
+        /<strong>\s*<span class="est">~<\/span>\s*78%\s*<\/strong>\s*of homes have solar panels/,
       );
       expect(home).toMatch(/77\.7\s*(<[^>]+>\s*)*%/);
       expect(home).toContain(

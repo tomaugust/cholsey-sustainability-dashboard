@@ -12,7 +12,7 @@ files to web/src/data/map/ (generated: never hand-edit, re-run this script):
   meta.json       extents, scaling, sources, attribution, retrieval date, hashes
 
 Run:  cd pipeline && uv run python scripts/bake_map_assets.py
-      add --greenspace-only to add or remove just that layer, with no tile fetch
+      add --greenspace-only to update just that layer and the credits, with no tile fetch
 OpenStreetMap's tile policy allows light, cached use only: tiles are cached,
 fetched sequentially with a descriptive User-Agent, and the script is not part
 of CI or the refresh job.
@@ -45,7 +45,7 @@ from cholsey_pipeline.map_assets import (
     v_to_lat,
 )
 from cholsey_pipeline.metrics.greenspace import ACCESSIBLE_FUNCTION_TYPES
-from cholsey_pipeline.registry import REPO_ROOT, load_metrics
+from cholsey_pipeline.registry import REPO_ROOT, load_metrics, load_sources
 
 OUT = REPO_ROOT / "web" / "src" / "data" / "map"
 CACHE = REPO_ROOT / "data" / "raw" / "map_tiles"
@@ -67,6 +67,31 @@ GRID_COLS = 192
 IMG_WIDTH = 1024
 SIMPLIFY_DEG = 0.00004  # about 4 m
 CHOLSEY_CODE = "E04012474"
+# Credits for what every map draws. The boundary text is the one recorded in
+# config/sources.yaml, because it must credit Ordnance Survey as well as ONS.
+BASE_SOURCES = [
+    {
+        "name": "OpenStreetMap raster tiles",
+        "publisher": "OpenStreetMap contributors",
+        "url": "https://www.openstreetmap.org/copyright",
+        "licence": "Open Database Licence (ODbL)",
+        "attribution": "Map data © OpenStreetMap contributors",
+    },
+    {
+        "name": "Terrain Tiles (Terrarium)",
+        "publisher": "Mapzen / AWS Open Data",
+        "url": "https://registry.opendata.aws/terrain-tiles/",
+        "licence": "Open data; composite of SRTM, USGS NED and others (see publisher)",
+        "attribution": "Elevation: Mapzen / AWS Terrain Tiles",
+    },
+    {
+        "name": "Parishes and Non Civil Parished Areas (December 2023) Boundaries EW BFC",
+        "publisher": "ONS Open Geography Portal",
+        "url": "https://geoportal.statistics.gov.uk/",
+        "licence": "Open Government Licence v3.0",
+        "attribution": load_sources()["ons_boundaries_parish_bfc"]["attribution_text"],
+    },
+]
 GREENSPACE_SOURCE = {
     "name": "OS Open Greenspace",
     "publisher": "Ordnance Survey",
@@ -141,15 +166,14 @@ def bake_greenspace() -> tuple[dict, dict]:
 
 
 def sync_greenspace(meta: dict) -> dict:
-    """Add the green space layer to `meta`, or take it out while the metric is
-    parked (ADR-0021)."""
-    meta = {k: v for k, v in meta.items() if k != "greenspace"}
-    meta["sources"] = [s for s in meta["sources"] if s["name"] != GREENSPACE_SOURCE["name"]]
+    """Set the credits, and add the green space layer to `meta` or take it out
+    while the metric is parked (ADR-0021)."""
+    meta = {k: v for k, v in meta.items() if k != "greenspace"} | {"sources": BASE_SOURCES}
     if load_metrics()["greenspace"].get("parked"):
         (OUT / "greenspace.json").unlink(missing_ok=True)
         return meta
     entry, source = bake_greenspace()
-    return {**meta, "greenspace": entry, "sources": [*meta["sources"], source]}
+    return {**meta, "greenspace": entry, "sources": [*BASE_SOURCES, source]}
 
 
 def write_meta(meta: dict) -> None:
@@ -234,29 +258,6 @@ def main() -> None:
             "simplified_deg": SIMPLIFY_DEG,
             "sha256": sha(parishes_text.encode()),
         },
-        "sources": [
-            {
-                "name": "OpenStreetMap raster tiles",
-                "publisher": "OpenStreetMap contributors",
-                "url": "https://www.openstreetmap.org/copyright",
-                "licence": "Open Database Licence (ODbL)",
-                "attribution": "Map data © OpenStreetMap contributors",
-            },
-            {
-                "name": "Terrain Tiles (Terrarium)",
-                "publisher": "Mapzen / AWS Open Data",
-                "url": "https://registry.opendata.aws/terrain-tiles/",
-                "licence": "Open data; composite of SRTM, USGS NED and others (see publisher)",
-                "attribution": "Elevation: Mapzen / AWS Terrain Tiles",
-            },
-            {
-                "name": "Parishes and Non Civil Parished Areas (December 2023) Boundaries EW BFC",
-                "publisher": "ONS Open Geography Portal",
-                "url": "https://geoportal.statistics.gov.uk/",
-                "licence": "Open Government Licence v3.0",
-                "attribution": "Boundaries: ONS, OGL v3.0",
-            },
-        ],
     }
     write_meta(meta)
     total = sum(p.stat().st_size for p in OUT.iterdir())

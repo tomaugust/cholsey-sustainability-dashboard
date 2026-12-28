@@ -6,6 +6,10 @@ const sources = JSON.parse(
   readFileSync(new URL("../src/data/sources.json", import.meta.url), "utf-8"),
 ) as Record<string, { attribution_text?: string }>;
 
+const mapMeta = JSON.parse(
+  readFileSync(new URL("../src/data/map/meta.json", import.meta.url), "utf-8"),
+) as { sources: Array<{ attribution: string }> };
+
 test("footer carries the OGL text, every source attribution, refresh date and repo link", async ({
   page,
 }) => {
@@ -17,6 +21,10 @@ test("footer carries the OGL text, every source attribution, refresh date and re
       if (s.attribution_text)
         await expect(footer).toContainText(s.attribution_text);
     }
+    // The map draws parish boundaries, which must credit Ordnance Survey.
+    await expect(footer).toContainText("Contains OS data");
+    for (const s of mapMeta.sources)
+      await expect(footer).toContainText(s.attribution);
     await expect(footer.locator("time")).toHaveAttribute(
       "datetime",
       /^\d{4}-\d{2}-\d{2}$/,
