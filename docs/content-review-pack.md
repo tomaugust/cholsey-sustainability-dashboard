@@ -4,24 +4,6 @@
 
 For each item please say: approve, or what to change.
 
-## canopy (status: draft)
-
-### What this means
-
-Tree cover is the share of the land shaded by leaves and branches when you look down from above.
-
-Trees take in carbon dioxide, cool hot streets, soak up heavy rain and give homes to wildlife. More is better.
-
-**Caveat:** Measured for the whole ward, so only a guide.
-
-### Opportunities
-
-- [Free trees for communities](https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/) (Woodland Trust): The Woodland Trust gives community groups free trees and advice on planting them. A parish group could apply for a pack. _Last checked 2026-10-03._
-- [Join the local environment champions](https://www.lowcarbonhub.org/p/community-groups/cholsey-environment-champions/) (Cholsey Environment Champions (Low Carbon Hub)): Cholsey Environment Champions are a local climate and nature group with a wildlife activity area. Ask them how to help with local planting. _Last checked 2026-10-03._
-- [Grants to plant woodland on farm or estate land](https://www.gov.uk/guidance/england-woodland-creation-offer) (Forestry Commission (GOV.UK)): If you own or manage land, the England Woodland Creation Offer pays towards planting new woodland. _Last checked 2026-10-03._
-
-**Feedback:** 
-
 ## electricity (status: draft)
 
 ### What this means
@@ -51,24 +33,6 @@ The figures are adjusted for the weather, so a mild winter should not explain a 
 - [Find ways to save energy at home](https://www.gov.uk/improve-energy-efficiency) (GOV.UK): The government's energy efficiency tool suggests improvements, such as insulation, and points to any grants you may be able to get. _Last checked 2026-10-03._
 - [Retrofit support from the district council](https://www.southoxon.gov.uk/south-oxfordshire-district-council/tackling-the-climate-emergency/what-can-you-do/retrofitting-your-home) (South Oxfordshire District Council): South Oxfordshire District Council explains how to retrofit a home and where to find funding. _Last checked 2026-10-03._
 - [Whole-house advice](https://www.lowcarbonhub.org/?p=7175) (Low Carbon Hub): Cosy Homes Oxfordshire offers independent retrofit advice and a whole-house assessment service, which may carry a fee. _Last checked 2026-10-03._
-
-**Feedback:** 
-
-## greenspace (status: draft)
-
-### What this means
-
-This is land the public can use, such as parks, playing fields and play areas, shared out between everyone who lives here.
-
-Green space helps people stay active, meet neighbours and feel calmer. It also gives wildlife room to live.
-
-**Caveat:** The map misses common land, so the real figure is probably higher.
-
-### Opportunities
-
-- [Protect a favourite green space](https://www.fieldsintrust.org/) (Fields in Trust): Fields in Trust helps communities give their local parks and playing fields lasting legal protection. _Last checked 2026-10-03._
-- [Volunteer for local wildlife](https://www.bbowt.org.uk/) (BBOWT): The Berkshire, Buckinghamshire and Oxfordshire Wildlife Trust runs volunteer work parties and events on nature reserves across the area. _Last checked 2026-10-03._
-- [Join the wildlife group in Cholsey](https://www.lowcarbonhub.org/p/community-groups/cholsey-environment-champions/) (Cholsey Environment Champions (Low Carbon Hub)): Cholsey Environment Champions have a wildlife group. Find out how to join in. _Last checked 2026-10-03._
 
 **Feedback:** 
 
@@ -106,7 +70,7 @@ We count systems fitted by certified installers and compare them with the number
 
 ## About page (status: draft)
 
-This dashboard shows how Cholsey is doing on trees, green space, home energy and the move to cleaner heating. It compares the parish with nearby parishes, South Oxfordshire and England, and links each measure to things you can do.
+This dashboard shows how Cholsey is taking up solar panels and heat pumps, and how much energy homes here use. It compares the parish with nearby parishes, South Oxfordshire and England, and links each measure to things you can do.
 
 Every number comes from public open data, and each one can be traced to its source. Tap the i beside a figure, or open the sources under it, to see who published it, which area and year it covers, and how it was worked out. Figures marked as estimates have been calculated for the parish from data published for other areas.
 
@@ -118,13 +82,12 @@ The code, data and decisions behind the dashboard are open and can be read on Gi
 
 ## Home page (status: draft)
 
-**How is Cholsey doing?**
+**Renewable energy in Cholsey**
 
 The sentences and figures under each heading are generated from the data; please check them on the live page.
 
-- Story heading: **Energy at home**
-- Story heading: **Clean energy**
-- Story heading: **Trees and green space**
+- Story heading: **Solar panels and heat pumps**
+- Story heading: **Energy used at home**
 - **See where**: Tap a village. In small ones, a few homes sway the figures.
 - Every figure comes from public data. The ~ sign marks an estimate.
 
@@ -134,21 +97,7 @@ The sentences and figures under each heading are generated from the data; please
 
 ### Why some figures are estimates
 
-Public datasets are published for fixed areas such as wards, small neighbourhood areas (called LSOAs) or whole districts. None of them match the Cholsey parish boundary exactly. Where we have to work out a parish figure from another area, we mark it as an estimate and say which area was used.
-
-### Home energy (electricity and gas)
-
-The government publishes electricity and gas use for each small neighbourhood area. A neighbourhood area can sit partly inside the parish. For each neighbourhood area we know the total energy used and the number of meters. We add these up across the areas that overlap the parish, counting each area in proportion to how much of it belongs to the parish, then divide total energy by total meters. For Cholsey and Moulsford the share is based on counts of addresses, which is more accurate where homes cluster in one part of an area. For the other parishes it is based on land area. This is why parish energy figures are marked as estimates.
-
-If any of the neighbourhood areas needed for a year is missing from the published data, we leave that year out rather than fill the gap.
-
-### Tree canopy cover
-
-Forest Research publishes canopy cover for each ward. We use the ward that contains the parish. Wards are bigger than parishes, so the ward figure is only an estimate of the parish and is marked that way. The England figure only covers the wards in the survey, so it is marked as partial coverage.
-
-### Accessible green space
-
-We add up the area of mapped public green space inside each boundary and divide by the number of residents. The map data does not include open countryside or common land, and we leave out allotments, churchyards, cemeteries and golf courses. The result is more likely to be too low than too high.
+Public datasets are published for fixed areas such as small neighbourhood areas (called LSOAs) or whole districts. None of them match the Cholsey parish boundary exactly. Where we have to work out a parish figure from another area, we mark it as an estimate and say which area was used.
 
 ### Solar panels and heat pumps
 
@@ -156,11 +105,15 @@ The Microgeneration Certification Scheme (MCS) counts certified installations. F
 
 The parish counts were supplied by MCS. The household numbers come from small census areas that fit each parish only roughly, so parish figures are estimates, and the smallest parishes are the least reliable. A home with more than one system, or one built since the Census, can push a figure up. The latest year is a part year.
 
+### Home energy (electricity and gas)
+
+The government publishes electricity and gas use for each small neighbourhood area. A neighbourhood area can sit partly inside the parish. For each neighbourhood area we know the total energy used and the number of meters. We add these up across the areas that overlap the parish, counting each area in proportion to how much of it belongs to the parish, then divide total energy by total meters. For Cholsey and Moulsford the share is based on counts of addresses, which is more accurate where homes cluster in one part of an area. For the other parishes it is based on land area. This is why parish energy figures are marked as estimates.
+
+If any of the neighbourhood areas needed for a year is missing from the published data, we leave that year out rather than fill the gap.
+
 ### How we compare areas
 
 Each figure is compared with the district and with England using the most recent year available for each. The label reads better, similar or worse, taking into account whether a higher or lower figure is good for that measure. Figures within a small margin of each other count as similar. When the two years differ, the page says so.
-
-Some data is too rough for that kind of verdict. Tree cover is measured for a whole ward, and the green space map misses some kinds of land. For these we only say higher or lower.
 
 ### Everyday wording
 
@@ -174,18 +127,16 @@ We never fill gaps by guessing. If a source has no figure for an area or year, t
 
 ## Glossary (status: draft)
 
-- **Tree canopy cover**: The share of land shaded by tree leaves and branches when seen from above.
-- **Accessible green space**: Mapped parks, playing fields, play areas and similar sites that the public can use.
 - **kWh (kilowatt hour)**: A unit of energy. One kWh runs a one-bar electric heater for an hour.
 - **Meter**: A household electricity or gas supply point. Energy figures are published for each meter, and the site calls a meter a home.
 - **Solar PV**: Panels that turn sunlight into electricity.
 - **Heat pump**: A device that heats a home by moving heat from the air or ground outside.
 - **MCS**: The Microgeneration Certification Scheme, a national standard for small renewable energy installers. Its records are the source for solar and heat pump counts.
-- **Parish estimate**: A figure for Cholsey worked out from data published for a different area, such as a ward, a group of small neighbourhoods or the whole district. It is flagged wherever it appears.
+- **Parish estimate**: A figure for Cholsey worked out from data published for a different area, such as a group of small neighbourhoods or the whole district. It is flagged wherever it appears.
 - **Comparator**: A nearby parish shown beside Cholsey so you can see how it compares.
 - **District**: South Oxfordshire, the local council area that Cholsey belongs to.
 - **Latest available**: The most recent year the source has published. It is often older than the current year, and the year is always shown.
-- **Better, similar, worse**: Whether Cholsey is clearly better, within a small margin of, or clearly worse than another area, taking into account whether a higher or lower figure is good for that measure. Where the data is rough we only say higher or lower.
+- **Better, similar, worse**: Whether Cholsey is clearly better, within a small margin of, or clearly worse than another area, taking into account whether a higher or lower figure is good for that measure.
 - **Open Government Licence**: The licence that lets anyone reuse most UK public sector data, as long as the source is credited.
 
 **Feedback:** 

@@ -2,8 +2,6 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   "",
-  "metrics/canopy/",
-  "metrics/greenspace/",
   "metrics/home_energy/",
   "metrics/solar_pv/",
   "metrics/heat_pump/",
@@ -43,12 +41,12 @@ test("every nav link resolves", async ({ page, request }) => {
   for (const h of hrefs) expect((await request.get(h)).status()).toBe(200);
 });
 
-test("home page tells three stories, each with an action and a way to more", async ({
+test("home page tells two stories, each with an action and a way to more", async ({
   page,
 }) => {
   await page.goto("");
   const cards = page.locator("[data-story]");
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(2);
   for (const card of await cards.all()) {
     await expect(card.locator("[data-headline]")).toHaveCount(1);
     await expect(card.locator("a.action")).toHaveCount(1);
@@ -63,7 +61,7 @@ test("each metric page shows its explainer and 2-4 opportunities", async ({
   page,
 }) => {
   for (const route of [
-    "metrics/canopy/",
+    "metrics/solar_pv/",
     "metrics/home_energy/",
     "metrics/heat_pump/",
   ]) {

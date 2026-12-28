@@ -32,6 +32,12 @@ def _load_yaml(path: Path) -> Any:
         return yaml.safe_load(f)
 
 
+def on_site(entry: dict) -> bool:
+    """Whether a metric is shown on the site: not a stretch metric (no data
+    yet) and not parked (kept but not shown, ADR-0021)."""
+    return not entry.get("stretch") and not entry.get("parked")
+
+
 def load_metrics(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
     """Load config/metrics.yaml and validate each entry has the required fields.
 
@@ -92,15 +98,17 @@ def load_tile_groups(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
         unknown = [m for m in entry["metrics"] if m not in metrics]
         if unknown:
             raise RegistryError(f"tile_group '{group_id}': unknown metric(s) {unknown}")
-        stretch = [m for m in entry["metrics"] if metrics[m].get("stretch")]
-        if stretch:
-            raise RegistryError(f"tile_group '{group_id}': stretch metric(s) {stretch} not allowed")
+        hidden = [m for m in entry["metrics"] if not on_site(metrics[m])]
+        if hidden:
+            raise RegistryError(
+                f"tile_group '{group_id}': stretch or parked metric(s) {hidden} not allowed"
+            )
     return groups
 
 
 def load_stories(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
     """Load the `stories` section of config/metrics.yaml: the home page's
-    messages (ADR-0020). Each needs a list of real, non-stretch metrics that
+    messages (ADR-0020). Each needs a list of metrics shown on the site that
     have the plain-language fields, and a `map_metric` from that list."""
     data = _load_yaml(config_dir / "metrics.yaml") or {}
     stories = data.get("stories", {}) or {}
@@ -109,8 +117,8 @@ def load_stories(config_dir: Path = CONFIG_DIR) -> dict[str, dict]:
         if not isinstance(entry, dict) or not entry.get("metrics"):
             raise RegistryError(f"story '{story_id}': needs a metrics list")
         for m in entry["metrics"]:
-            if m not in metrics or metrics[m].get("stretch"):
-                raise RegistryError(f"story '{story_id}': unknown or stretch metric '{m}'")
+            if m not in metrics or not on_site(metrics[m]):
+                raise RegistryError(f"story '{story_id}': unknown, stretch or parked metric '{m}'")
             missing = [f for f in ("short_label", "measure", "plain") if f not in metrics[m]]
             if missing:
                 raise RegistryError(f"story '{story_id}': metric '{m}' is missing {missing}")

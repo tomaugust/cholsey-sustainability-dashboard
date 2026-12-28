@@ -1,11 +1,10 @@
-import type { MapAssets, MapMeta, BakedParish, BakedSite } from "./types";
+import type { MapAssets, MapMeta, BakedParish } from "./types";
 
 export interface AssetUrls {
   meta: string;
   terrain: string;
   imagery: string;
   parishes: string;
-  greenspace: string;
 }
 
 async function json<T>(url: string): Promise<T> {
@@ -38,17 +37,15 @@ export function decodeHeights(buf: ArrayBuffer, meta: MapMeta): Float32Array {
 
 export async function loadAssets(urls: AssetUrls): Promise<MapAssets> {
   const meta = await json<MapMeta>(urls.meta);
-  const [terrainBuf, imagery, parishes, greenspace] = await Promise.all([
+  const [terrainBuf, imagery, parishes] = await Promise.all([
     fetch(urls.terrain).then((r) => r.arrayBuffer()),
     loadImage(urls.imagery),
     json<{ features: BakedParish[] }>(urls.parishes),
-    json<{ features: BakedSite[] }>(urls.greenspace),
   ]);
   return {
     meta,
     heights: decodeHeights(terrainBuf, meta),
     imagery,
     parishes: parishes.features,
-    sites: greenspace.features,
   };
 }

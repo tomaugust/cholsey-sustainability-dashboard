@@ -14,20 +14,20 @@ test("3D map loads, switches layer and opens a pin card from the keyboard", asyn
     "true",
   );
 
-  await page.click('.chip[data-layer-id="greenspace"]');
+  await page.click('.chip[data-layer-id="electricity"]');
   await expect(
-    page.locator('.chip[data-layer-id="greenspace"]'),
+    page.locator('.chip[data-layer-id="electricity"]'),
   ).toHaveAttribute("aria-pressed", "true");
-  const pin = page.locator('[data-layer-pins="greenspace"] .map-pin-subject');
+  const pin = page.locator('[data-layer-pins="electricity"] .map-pin-subject');
   await expect(pin).toBeVisible();
-  await expect(pin.locator(".pin-value")).toContainText("19.6");
+  await expect(pin.locator(".pin-value")).toContainText("3,682");
 
   await pin.focus();
   await page.keyboard.press("Enter");
-  const card = page.locator("#card-greenspace-E04012474");
+  const card = page.locator("#card-electricity-E04012474");
   await expect(card).toBeVisible();
   await expect(card).toContainText("Source:");
-  await expect(card).toContainText("Lower than South Oxfordshire");
+  await expect(card).toContainText("Better than South Oxfordshire");
   await page.keyboard.press("Escape");
   await expect(card).toBeHidden();
   await expect(pin).toBeFocused();
@@ -68,7 +68,7 @@ test("without WebGL the flat map and every figure remain available", async ({
       ) as never;
     } as never;
   });
-  await page.goto("metrics/canopy/");
+  await page.goto("metrics/solar_pv/");
   await page.locator("[data-map-island]").scrollIntoViewIfNeeded();
   await page.waitForSelector("[data-map-island][data-state=fallback]", {
     timeout: 15_000,
@@ -79,7 +79,7 @@ test("without WebGL the flat map and every figure remain available", async ({
   );
   const pin = page.locator(".map-pin-subject");
   await pin.click();
-  await expect(page.locator("#card-canopy-E04012474")).toBeVisible();
+  await expect(page.locator("#card-solar_pv-E04012474")).toBeVisible();
 });
 
 test("reduced motion: the map still loads and shows final values immediately", async ({
@@ -87,13 +87,13 @@ test("reduced motion: the map still loads and shows final values immediately", a
 }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto("metrics/canopy/");
+  await page.goto("metrics/solar_pv/");
   await page.locator("[data-map-island]").scrollIntoViewIfNeeded();
   await page.waitForSelector("[data-map-island][data-state=ready]", {
     timeout: 45_000,
   });
   await expect(page.locator(".map-pin-subject .pin-value")).toContainText(
-    "10.4%",
+    "10.8",
   );
   await ctx.close();
 });
@@ -137,15 +137,6 @@ test("solar PV map shows every parish with a value and flags estimates on pins",
   await expect(page.locator(".map-pin-subject .pin-value")).toContainText("~");
 });
 
-test("a parish with no figure shows 'No data' on the map, never zero", async ({
-  page,
-}) => {
-  await page.goto("metrics/canopy/");
-  await expect(page.locator("[data-layer-pins=canopy] .pin-none")).toHaveText(
-    "No data",
-  );
-});
-
 test("on the flat map pins sit inside their parish drawing", async ({
   browser,
 }) => {
@@ -154,10 +145,10 @@ test("on the flat map pins sit inside their parish drawing", async ({
     viewport: { width: 1280, height: 900 },
   });
   const page = await ctx.newPage();
-  await page.goto("metrics/canopy/");
+  await page.goto("metrics/solar_pv/");
   const poster = await page.locator(".map-poster").boundingBox();
   const pin = await page
-    .locator('[data-layer-pins="canopy"] .map-pin-subject')
+    .locator('[data-layer-pins="solar_pv"] .map-pin-subject')
     .boundingBox();
   expect(poster && pin).toBeTruthy();
   const cx = pin!.x + pin!.width / 2;
@@ -187,13 +178,4 @@ test("plain scrolling over the map still scrolls the page, and zoom buttons work
     .toBeGreaterThan(before);
   await page.locator('[data-zoom="in"]').click();
   await page.locator('[data-zoom="out"]').click();
-});
-
-test("canopy map: parishes in Cholsey's ward say so instead of showing a figure", async ({
-  page,
-}) => {
-  await page.goto("metrics/canopy/");
-  const shared = page.locator("[data-layer-pins=canopy] .pin-shared");
-  await expect(shared).toHaveCount(4);
-  await expect(shared.first()).toHaveText("Same ward");
 });

@@ -26,34 +26,37 @@
 #     is worded "higher/lower", never "better/worse", and needs a caveat in its
 #     content file (ADR-0020)
 #   spec_ref: section of technical-specification.md this metric comes from
+#   parked: true keeps a metric's data, code and tests but leaves it off the
+#     site (ADR-0021). Its rows stay in data/processed/metrics.csv and a refresh
+#     carries them forward instead of fetching them again.
 #   stretch: true marks an optional/stretch metric (spec §3, metric 7)
 
 metrics:
-  canopy:
-    label: "Tree canopy cover"
-    short_label: "Tree cover"
-    measure: "Land under tree cover"
-    plain: {rule: percent, noun: "tree cover"}
-    reliability: ward_level
-    unit: "%"
+  solar_pv:
+    label: "Solar PV uptake"
+    short_label: "Solar panels"
+    measure: "Homes with solar panels"
+    plain: {rule: one_in_n, noun: "solar panels"}
+    reliability: normal
+    unit: "%_of_dwellings"
     direction: higher_is_better
     valid_range: [0, 100]
-    max_yoy_change_pct: 20
-    similar_band_pct: 10
-    spec_ref: "spec §3 metric 1"
+    cumulative: true  # running total: checked for never falling, not by year-on-year % (ADR-0019)
+    similar_band_pct: 20
+    spec_ref: "spec §3 metric 5"
 
-  greenspace:
-    label: "Accessible green space"
-    short_label: "Green space"
-    measure: "Public green space for each resident"
-    plain: {rule: m2_each, noun: "public green space"}
-    reliability: undercount
-    unit: "m2_per_resident"
+  heat_pump:
+    label: "Heat pump uptake"
+    short_label: "Heat pumps"
+    measure: "Homes with a heat pump"
+    plain: {rule: one_in_n, noun: "a heat pump"}
+    reliability: normal
+    unit: "%_of_dwellings"
     direction: higher_is_better
-    valid_range: [0, 2000]
-    max_yoy_change_pct: 25
-    similar_band_pct: 15
-    spec_ref: "spec §3 metric 2"
+    valid_range: [0, 100]
+    cumulative: true  # running total: checked for never falling, not by year-on-year % (ADR-0019)
+    similar_band_pct: 20
+    spec_ref: "spec §3 metric 6"
 
   electricity:
     label: "Domestic electricity consumption"
@@ -83,31 +86,33 @@ metrics:
     tile_group: home_energy
     spec_ref: "spec §3 metric 4"
 
-  solar_pv:
-    label: "Solar PV uptake"
-    short_label: "Solar panels"
-    measure: "Homes with solar panels"
-    plain: {rule: one_in_n, noun: "solar panels"}
-    reliability: normal
-    unit: "%_of_dwellings"
+  canopy:
+    parked: true  # ADR-0021, docs/parked/green-infrastructure/README.md
+    label: "Tree canopy cover"
+    short_label: "Tree cover"
+    measure: "Land under tree cover"
+    plain: {rule: percent, noun: "tree cover"}
+    reliability: ward_level
+    unit: "%"
     direction: higher_is_better
     valid_range: [0, 100]
-    cumulative: true  # running total: checked for never falling, not by year-on-year % (ADR-0019)
-    similar_band_pct: 20
-    spec_ref: "spec §3 metric 5"
+    max_yoy_change_pct: 20
+    similar_band_pct: 10
+    spec_ref: "spec §3 metric 1"
 
-  heat_pump:
-    label: "Heat pump uptake"
-    short_label: "Heat pumps"
-    measure: "Homes with a heat pump"
-    plain: {rule: one_in_n, noun: "a heat pump"}
-    reliability: normal
-    unit: "%_of_dwellings"
+  greenspace:
+    parked: true  # ADR-0021, docs/parked/green-infrastructure/README.md
+    label: "Accessible green space"
+    short_label: "Green space"
+    measure: "Public green space for each resident"
+    plain: {rule: m2_each, noun: "public green space"}
+    reliability: undercount
+    unit: "m2_per_resident"
     direction: higher_is_better
-    valid_range: [0, 100]
-    cumulative: true  # running total: checked for never falling, not by year-on-year % (ADR-0019)
-    similar_band_pct: 20
-    spec_ref: "spec §3 metric 6"
+    valid_range: [0, 2000]
+    max_yoy_change_pct: 25
+    similar_band_pct: 15
+    spec_ref: "spec §3 metric 2"
 
   epc_bands:
     label: "EPC / insulation profile"
@@ -125,16 +130,13 @@ tile_groups:
     label: "Home energy"
     metrics: [electricity, gas]
 
-# The home page's three stories (ADR-0020). The first metric is the headline and
+# The home page's stories (ADR-0020). The first metric is the headline and
 # the second the supporting line. `map_metric` is the story's layer on the home
 # map. Headings are editable content (content/home.md).
 stories:
+  renewable:
+    metrics: [solar_pv, heat_pump]
+    map_metric: solar_pv
   energy:
     metrics: [electricity, gas]
     map_metric: electricity
-  clean:
-    metrics: [solar_pv, heat_pump]
-    map_metric: solar_pv
-  nature:
-    metrics: [canopy, greenspace]
-    map_metric: greenspace

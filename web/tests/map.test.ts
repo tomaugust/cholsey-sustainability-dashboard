@@ -49,6 +49,7 @@ describe("baked terrain", () => {
 });
 
 import { dataset } from "../src/lib/data";
+import { withParked } from "./fixtures/withParked";
 import {
   buildHomeLayers,
   buildLayer,
@@ -67,14 +68,12 @@ describe("map layers (built from the real dataset)", () => {
     const layers = buildHomeLayers();
     expect(layers.map((l) => l.id)).toEqual([
       "overview",
-      "electricity",
       "solar_pv",
-      "greenspace",
+      "electricity",
     ]);
-    expect(layers.find((l) => l.id === "greenspace")?.mode).toBe("greenspace");
   });
   it("values come straight from the data, with no data left as null", () => {
-    const canopy = buildLayer("canopy");
+    const canopy = buildLayer("canopy", withParked());
     const cholsey = canopy.items.find((i) => i.code === "E04012474")!;
     expect(cholsey.value).toBe(10.4);
     expect(cholsey.label).toBe("10.4%");
@@ -84,7 +83,9 @@ describe("map layers (built from the real dataset)", () => {
     expect(aldworth.label).toBe("No data");
   });
   it("parishes sharing Cholsey's ward are marked, not drawn as separate figures", () => {
-    const shared = buildLayer("canopy").items.filter((i) => i.sameWard);
+    const shared = buildLayer("canopy", withParked()).items.filter(
+      (i) => i.sameWard,
+    );
     expect(shared.map((i) => i.name).sort()).toEqual([
       "Aston Tirrold",
       "Brightwell-cum-Sotwell",
@@ -111,10 +112,10 @@ describe("map layers (built from the real dataset)", () => {
       (r) => r.area_code === "E04012474",
     );
     expect(buildLayer("solar_pv", sparse).note).toMatch(/Only one area/);
-    expect(buildLayer("canopy").note).toBe("");
+    expect(buildLayer("canopy", withParked()).note).toBe("");
   });
   it("a changed dataset value changes the layer", () => {
-    const changed = structuredClone(dataset);
+    const changed = withParked();
     const rows = changed.metrics.canopy.filter(
       (r) => r.area_code === "E04012474",
     );

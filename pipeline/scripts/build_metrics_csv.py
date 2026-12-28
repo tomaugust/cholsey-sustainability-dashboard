@@ -82,6 +82,7 @@ from cholsey_pipeline.export import (
     build_metrics_row,
     build_sources_json,
     rows_to_dataframe,
+    site_rows,
     write_json,
     write_metrics_csv,
     write_readme,
@@ -916,11 +917,11 @@ def _build_mcs_rows(geography: dict[str, dict], sources: dict[str, dict]) -> lis
 MCS_METRICS = ("solar_pv", "heat_pump")
 
 
-def _committed_rows_except_mcs() -> list[dict]:
-    """Every committed `metrics.csv` row that is not an MCS metric, unchanged
-    (empty strings preserved, not turned into nulls)."""
+def _committed_rows(metric_ids: set[str]) -> list[dict]:
+    """The committed `metrics.csv` rows for these metrics, unchanged (empty
+    strings preserved, not turned into nulls)."""
     existing = pd.read_csv(METRICS_CSV_PATH, keep_default_na=False, float_precision="round_trip")
-    return existing[~existing["metric_id"].isin(MCS_METRICS)].to_dict("records")
+    return existing[existing["metric_id"].isin(metric_ids)].to_dict("records")
 
 
 def main() -> None:
@@ -929,31 +930,40 @@ def main() -> None:
     `--mcs-only` rebuilds just the solar PV and heat pump rows from the
     committed MCS reference data and keeps every other row exactly as
     committed. MCS data is supplied by hand, not fetched, so it needs no
-    ~15 minute live refetch of the other sources."""
+    ~15 minute live refetch of the other sources.
+
+    Parked metrics (ADR-0021) always keep their committed rows."""
     mcs_only = "--mcs-only" in sys.argv[1:]
     geography = load_geography()
     sources = load_sources()
+    metrics = load_metrics()
+    parked = {m for m, entry in metrics.items() if entry.get("parked")}
 
     all_rows: list[dict] = []
     if mcs_only:
-        print("--mcs-only: keeping committed canopy, energy and greenspace rows")
-        all_rows.extend(_committed_rows_except_mcs())
+        print("--mcs-only: keeping every other committed row")
+        all_rows.extend(_committed_rows(set(metrics) - set(MCS_METRICS)))
     else:
         lsoa_weights = _load_lsoa_weights()
-        print("Fetching canopy...")
-        all_rows.extend(_build_canopy_rows(geography, sources))
+        if "canopy" in parked:
+            all_rows.extend(_committed_rows({"canopy"}))
+        else:
+            print("Fetching canopy...")
+            all_rows.extend(_build_canopy_rows(geography, sources))
         for fuel in ("electricity", "gas"):
             print(f"Fetching {fuel}...")
             all_rows.extend(_build_energy_rows_for_fuel(fuel, geography, lsoa_weights, sources))
-        print("Fetching greenspace (includes an England-wide fetch, budget ~10-15 minutes)...")
-        all_rows.extend(_build_greenspace_rows(geography, sources))
+        if "greenspace" in parked:
+            all_rows.extend(_committed_rows({"greenspace"}))
+        else:
+            print("Fetching greenspace (includes an England-wide fetch, budget ~10-15 minutes)...")
+            all_rows.extend(_build_greenspace_rows(geography, sources))
     print("Building MCS solar PV and heat pump series from committed reference data...")
     all_rows.extend(_build_mcs_rows(geography, sources))
 
     df = rows_to_dataframe(all_rows)
 
     print("Running P3.8 data-quality checks...")
-    metrics = load_metrics()
     validate_registry_references(df, metrics, geography, sources)
     exceptions = load_dq_exceptions(DQ_EXCEPTIONS_PATH)
     problems = [
@@ -978,8 +988,9 @@ def main() -> None:
 
     write_metrics_csv(df, METRICS_CSV_PATH)
     write_readme(df, README_PATH)
-    write_json(build_metrics_json(df), METRICS_JSON_PATH)
-    write_json(build_sources_json(df, sources), SOURCES_JSON_PATH)
+    shown = site_rows(df, metrics)
+    write_json(build_metrics_json(shown), METRICS_JSON_PATH)
+    write_json(build_sources_json(shown, sources), SOURCES_JSON_PATH)
     write_json(build_areas_json(geography), AREAS_JSON_PATH)
     write_json(
         build_metric_config_json(metrics, load_tile_groups(), load_stories()),

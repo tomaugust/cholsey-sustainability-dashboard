@@ -43,19 +43,6 @@
     "simplified_deg": 4e-05,
     "sha256": "e0d340f1d47bc941360f10498cf1bb0ff151726a3c9d7c9321925bc736f44632"
   },
-  "greenspace": {
-    "file": "greenspace.json",
-    "functions": [
-      "Amenity - Residential Or Business",
-      "Bowling Green",
-      "Other Sports Facility",
-      "Play Space",
-      "Playing Field",
-      "Public Park Or Garden",
-      "Tennis Court"
-    ],
-    "sha256": "810cee25a37171bf82ceddca91e1d3787d089fa97284730ef56a5dff915a9543"
-  },
   "sources": [
     {
       "name": "OpenStreetMap raster tiles",
@@ -76,14 +63,7 @@
       "publisher": "ONS Open Geography Portal",
       "url": "https://geoportal.statistics.gov.uk/",
       "licence": "Open Government Licence v3.0",
-      "attribution": "Boundaries: ONS, OGL v3.0"
-    },
-    {
-      "name": "OS Open Greenspace",
-      "publisher": "Ordnance Survey",
-      "url": "https://www.ordnancesurvey.co.uk/products/os-open-greenspace",
-      "licence": "Open Government Licence v3.0",
-      "attribution": "Contains OS data \u00a9 Crown copyright and database right"
+      "attribution": "Contains OS data (c) Crown copyright and database right, and ONS data (c) Crown copyright and database right 2023."
     }
   ]
 }

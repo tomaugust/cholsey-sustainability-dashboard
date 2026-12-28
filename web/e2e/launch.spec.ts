@@ -6,10 +6,14 @@ const sources = JSON.parse(
   readFileSync(new URL("../src/data/sources.json", import.meta.url), "utf-8"),
 ) as Record<string, { attribution_text?: string }>;
 
+const mapMeta = JSON.parse(
+  readFileSync(new URL("../src/data/map/meta.json", import.meta.url), "utf-8"),
+) as { sources: Array<{ attribution: string }> };
+
 test("footer carries the OGL text, every source attribution, refresh date and repo link", async ({
   page,
 }) => {
-  for (const route of ["", "metrics/canopy/", "methodology/"]) {
+  for (const route of ["", "metrics/solar_pv/", "methodology/"]) {
     await page.goto(route);
     const footer = page.locator("footer");
     await expect(footer).toContainText("Open Government Licence v3.0");
@@ -17,6 +21,10 @@ test("footer carries the OGL text, every source attribution, refresh date and re
       if (s.attribution_text)
         await expect(footer).toContainText(s.attribution_text);
     }
+    // The map draws parish boundaries, which must credit Ordnance Survey.
+    await expect(footer).toContainText("Contains OS data");
+    for (const s of mapMeta.sources)
+      await expect(footer).toContainText(s.attribution);
     await expect(footer.locator("time")).toHaveAttribute(
       "datetime",
       /^\d{4}-\d{2}-\d{2}$/,
@@ -30,14 +38,14 @@ test("footer carries the OGL text, every source attribution, refresh date and re
 test("pages have description, canonical, social tags and (until launch) noindex", async ({
   page,
 }) => {
-  await page.goto("metrics/canopy/");
+  await page.goto("metrics/solar_pv/");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
     /Cholsey/,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    /\/metrics\/canopy\/$/,
+    /\/metrics\/solar_pv\/$/,
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
@@ -48,7 +56,7 @@ test("pages have description, canonical, social tags and (until launch) noindex"
     "href",
     /dashboard\/$/,
   );
-  await page.goto("metrics/canopy/");
+  await page.goto("metrics/solar_pv/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
@@ -62,7 +70,7 @@ test("sitemap lists every page", async ({ page }) => {
   expect(res.status()).toBe(200);
   const xml = await res.text();
   for (const p of [
-    "metrics/canopy/",
+    "metrics/solar_pv/",
     "metrics/home_energy/",
     "methodology/",
     "glossary/",
@@ -104,7 +112,7 @@ test("home initial load is under 500 KB (gzip estimate, excluding fonts and the 
 test("home initial load with JavaScript on (lazy 3D chunk excluded) is under 500 KB", async ({
   page,
 }) => {
-  const lazy = /\/_astro\/(scene|terrain|imagery|parishes|greenspace|meta)\./;
+  const lazy = /\/_astro\/(scene|terrain|imagery|parishes|meta)\./;
   const total = await gzipTotal(page, (u) => !lazy.test(u));
   await page.goto("", { waitUntil: "load" });
   expect(await total()).toBeLessThan(500 * 1024);
@@ -114,7 +122,7 @@ test("the lazily loaded 3D chunk, with its baked assets, is under 450 KB (gzip e
   page,
 }) => {
   const total = await gzipTotal(page, (u) =>
-    /\/_astro\/(scene|terrain|imagery|parishes|greenspace|meta)\./.test(u),
+    /\/_astro\/(scene|terrain|imagery|parishes|meta)\./.test(u),
   );
   await page.goto("", { waitUntil: "load" });
   await page.locator("[data-map-island]").scrollIntoViewIfNeeded();

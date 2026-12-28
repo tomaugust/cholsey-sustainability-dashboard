@@ -3,8 +3,6 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   "",
-  "metrics/canopy/",
-  "metrics/greenspace/",
   "metrics/home_energy/",
   "metrics/solar_pv/",
   "metrics/heat_pump/",
@@ -75,7 +73,7 @@ test("tap targets (nav links, summaries, select) are at least 44 px tall at 360 
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const route of ["", "metrics/home_energy/", "metrics/canopy/"]) {
+  for (const route of ["", "metrics/home_energy/", "metrics/solar_pv/"]) {
     await page.goto(route);
     const heights = await page
       .locator("nav a, summary, select, .opportunities a, .story-links a")

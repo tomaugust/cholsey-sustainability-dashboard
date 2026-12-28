@@ -8,7 +8,7 @@ import hashlib
 import json
 
 from cholsey_pipeline.metrics.greenspace import ACCESSIBLE_FUNCTION_TYPES
-from cholsey_pipeline.registry import REPO_ROOT, load_geography
+from cholsey_pipeline.registry import REPO_ROOT, load_geography, load_metrics, load_sources
 
 MAP = REPO_ROOT / "web" / "src" / "data" / "map"
 
@@ -19,7 +19,9 @@ def _json(name: str):
 
 def test_files_match_their_recorded_hashes():
     meta = _json("meta.json")
-    for key in ("terrain", "imagery", "parishes", "greenspace"):
+    keys = {k for k, v in meta.items() if isinstance(v, dict) and "sha256" in v}
+    assert {"terrain", "imagery", "parishes"} <= keys
+    for key in keys:
         data = (MAP / meta[key]["file"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == meta[key]["sha256"], key
 
@@ -40,13 +42,26 @@ def test_parish_polygons_cover_every_subject_and_comparator_in_areas_json():
     assert got == expected
 
 
-def test_greenspace_sites_are_only_accessible_types():
+def test_greenspace_layer_is_baked_only_when_the_metric_is_on_the_site():
     meta = _json("meta.json")
+    credited = any(s["name"] == "OS Open Greenspace" for s in meta["sources"])
+    shown = not load_metrics()["greenspace"].get("parked")
+    assert (MAP / "greenspace.json").exists() == ("greenspace" in meta) == credited == shown
+    if not shown:
+        return  # parked (ADR-0021)
     allowed = set(meta["greenspace"]["functions"])
     assert allowed == set(ACCESSIBLE_FUNCTION_TYPES)  # same set the metric uses (ADR-0008)
     sites = _json("greenspace.json")["features"]
     assert sites and all(s["function"] in allowed for s in sites)
     assert "Allotments Or Community Growing Spaces" not in allowed
+
+
+def test_boundary_credit_is_the_registry_text():
+    """The parish outlines are always drawn, so their OS and ONS credit must
+    not depend on any metric being on the site."""
+    text = load_sources()["ons_boundaries_parish_bfc"]["attribution_text"]
+    assert "OS data" in text
+    assert text in [s["attribution"] for s in _json("meta.json")["sources"]]
 
 
 def test_every_source_carries_attribution_and_licence():

@@ -156,7 +156,10 @@ const attributions = [
       <details>
         <summary>Data credits</summary>
         {attributions.map((t) => <p data-footer-attribution>{t}</p>)}
-        <p>Map: {mapCredits}. Hills on the 3D map are exaggerated.</p>
+        <p>
+          Map: {mapCredits.replace(/\.$/, "")}. Hills on the 3D map are
+          exaggerated.
+        </p>
       </details>
     </footer>
   </body>

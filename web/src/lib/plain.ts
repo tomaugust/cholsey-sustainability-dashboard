@@ -105,7 +105,10 @@ export function plainStat(
           };
     }
     case "one_in_n":
-      return { lead: oneInN(row.value), rest: `homes have ${noun}` };
+      return {
+        lead: oneInN(row.value),
+        rest: `${row.value > 50 ? "of " : ""}homes have ${noun}`,
+      };
     case "percent":
       return {
         lead: `${Math.round(row.value)}%`,

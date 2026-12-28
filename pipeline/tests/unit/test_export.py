@@ -375,10 +375,11 @@ def test_build_metric_config_json_orders_tiles_and_groups_metrics():
         "b": {"label": "B", "unit": "u", "direction": "neutral"},
         "c": {"label": "C", "unit": "u", "direction": "neutral"},
         "s": {"label": "S", "unit": "u", "direction": "neutral", "stretch": True},
+        "p": {"label": "P", "unit": "u", "direction": "neutral", "parked": True},
     }
     groups = {"bc": {"label": "BC", "metrics": ["b", "c"]}}
     out = build_metric_config_json(metrics, groups)
-    assert list(out["metrics"]) == ["a", "b", "c"]  # stretch dropped
+    assert list(out["metrics"]) == ["a", "b", "c"]  # stretch and parked dropped
     assert "valid_range" not in out["metrics"]["a"]
     assert [t["id"] for t in out["tiles"]] == ["a", "bc"]
     assert out["tiles"][1]["metrics"] == ["b", "c"]

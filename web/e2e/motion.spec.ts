@@ -69,7 +69,7 @@ test("each home story compares Cholsey, the district and England, with provenanc
 }) => {
   await page.goto("");
   const strips = page.locator(".strip");
-  expect(await strips.count()).toBe(3);
+  expect(await strips.count()).toBe(2);
   for (const strip of await strips.all()) {
     const rows = await strip.locator(".strip-row").evaluateAll((els) =>
       els.map((e) => ({

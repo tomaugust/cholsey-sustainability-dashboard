@@ -7,10 +7,12 @@ files to web/src/data/map/ (generated: never hand-edit, re-run this script):
   terrain.bin     uint8 heights (see meta.json for scaling)
   imagery.jpg     softened OSM imagery covering the same box
   parishes.json   simplified polygons for Cholsey and the 8 comparators
-  greenspace.json real OS Open Greenspace sites inside Cholsey (accessible types)
+  greenspace.json real OS Open Greenspace sites inside Cholsey (accessible types);
+                  left out while the greenspace metric is parked (ADR-0021)
   meta.json       extents, scaling, sources, attribution, retrieval date, hashes
 
 Run:  cd pipeline && uv run python scripts/bake_map_assets.py
+      add --greenspace-only to update just that layer and the credits, with no tile fetch
 OpenStreetMap's tile policy allows light, cached use only: tiles are cached,
 fetched sequentially with a descriptive User-Agent, and the script is not part
 of CI or the refresh job.
@@ -21,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import sys
 import time
 from datetime import UTC, datetime
 
@@ -42,7 +45,7 @@ from cholsey_pipeline.map_assets import (
     v_to_lat,
 )
 from cholsey_pipeline.metrics.greenspace import ACCESSIBLE_FUNCTION_TYPES
-from cholsey_pipeline.registry import REPO_ROOT
+from cholsey_pipeline.registry import REPO_ROOT, load_metrics, load_sources
 
 OUT = REPO_ROOT / "web" / "src" / "data" / "map"
 CACHE = REPO_ROOT / "data" / "raw" / "map_tiles"
@@ -64,6 +67,38 @@ GRID_COLS = 192
 IMG_WIDTH = 1024
 SIMPLIFY_DEG = 0.00004  # about 4 m
 CHOLSEY_CODE = "E04012474"
+# Credits for what every map draws. The boundary text is the one recorded in
+# config/sources.yaml, because it must credit Ordnance Survey as well as ONS.
+BASE_SOURCES = [
+    {
+        "name": "OpenStreetMap raster tiles",
+        "publisher": "OpenStreetMap contributors",
+        "url": "https://www.openstreetmap.org/copyright",
+        "licence": "Open Database Licence (ODbL)",
+        "attribution": "Map data © OpenStreetMap contributors",
+    },
+    {
+        "name": "Terrain Tiles (Terrarium)",
+        "publisher": "Mapzen / AWS Open Data",
+        "url": "https://registry.opendata.aws/terrain-tiles/",
+        "licence": "Open data; composite of SRTM, USGS NED and others (see publisher)",
+        "attribution": "Elevation: Mapzen / AWS Terrain Tiles",
+    },
+    {
+        "name": "Parishes and Non Civil Parished Areas (December 2023) Boundaries EW BFC",
+        "publisher": "ONS Open Geography Portal",
+        "url": "https://geoportal.statistics.gov.uk/",
+        "licence": "Open Government Licence v3.0",
+        "attribution": load_sources()["ons_boundaries_parish_bfc"]["attribution_text"],
+    },
+]
+GREENSPACE_SOURCE = {
+    "name": "OS Open Greenspace",
+    "publisher": "Ordnance Survey",
+    "url": "https://www.ordnancesurvey.co.uk/products/os-open-greenspace",
+    "licence": "Open Government Licence v3.0",
+    "attribution": "Contains OS data © Crown copyright and database right",
+}
 
 
 def fetch_tile(kind: str, url: str, z: int, x: int, y: int) -> Image.Image:
@@ -109,7 +144,46 @@ def round_coords(geom, nd=5):
     return {"type": m["type"], "coordinates": r(m["coordinates"])}
 
 
+def bake_greenspace() -> tuple[dict, dict]:
+    """Write greenspace.json; return its meta.json entry and its source."""
+    sites = gpd.read_file(GREENSPACE)
+    sites = sites[sites["function"].isin(ACCESSIBLE_FUNCTION_TYPES)].to_crs(4326)
+    greenspace_json = {
+        "area_code": CHOLSEY_CODE,
+        "features": [
+            {"function": r["function"], "geometry": round_coords(r.geometry.simplify(SIMPLIFY_DEG))}
+            for _, r in sites.iterrows()
+        ],
+    }
+    text = json.dumps(greenspace_json, separators=(",", ":")) + "\n"
+    (OUT / "greenspace.json").write_text(text)
+    entry = {
+        "file": "greenspace.json",
+        "functions": sorted(ACCESSIBLE_FUNCTION_TYPES),
+        "sha256": sha(text.encode()),
+    }
+    return entry, GREENSPACE_SOURCE
+
+
+def sync_greenspace(meta: dict) -> dict:
+    """Set the credits, and add the green space layer to `meta` or take it out
+    while the metric is parked (ADR-0021)."""
+    meta = {k: v for k, v in meta.items() if k != "greenspace"} | {"sources": BASE_SOURCES}
+    if load_metrics()["greenspace"].get("parked"):
+        (OUT / "greenspace.json").unlink(missing_ok=True)
+        return meta
+    entry, source = bake_greenspace()
+    return {**meta, "greenspace": entry, "sources": [*BASE_SOURCES, source]}
+
+
+def write_meta(meta: dict) -> None:
+    (OUT / "meta.json").write_text(json.dumps(sync_greenspace(meta), indent=2) + "\n")
+
+
 def main() -> None:
+    if "--greenspace-only" in sys.argv[1:]:
+        write_meta(json.loads((OUT / "meta.json").read_text()))
+        return
     parishes = gpd.read_file(PARISHES).to_crs(4326)
     pts = [(x, y) for g in parishes.geometry for x, y in g.exterior.coords]
     bbox = bbox_from_lonlat(pts, margin_m=MARGIN_M)
@@ -146,23 +220,11 @@ def main() -> None:
         ]
     }
 
-    sites = gpd.read_file(GREENSPACE)
-    sites = sites[sites["function"].isin(ACCESSIBLE_FUNCTION_TYPES)].to_crs(4326)
-    greenspace_json = {
-        "area_code": CHOLSEY_CODE,
-        "features": [
-            {"function": r["function"], "geometry": round_coords(r.geometry.simplify(SIMPLIFY_DEG))}
-            for _, r in sites.iterrows()
-        ],
-    }
-
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "terrain.bin").write_bytes(terrain_bytes)
     (OUT / "imagery.jpg").write_bytes(imagery_bytes)
     parishes_text = json.dumps(parishes_json, separators=(",", ":")) + "\n"
-    greenspace_text = json.dumps(greenspace_json, separators=(",", ":")) + "\n"
     (OUT / "parishes.json").write_text(parishes_text)
-    (OUT / "greenspace.json").write_text(greenspace_text)
 
     meta = {
         "_readme": "Generated by pipeline/scripts/bake_map_assets.py. Do not hand-edit.",
@@ -196,43 +258,8 @@ def main() -> None:
             "simplified_deg": SIMPLIFY_DEG,
             "sha256": sha(parishes_text.encode()),
         },
-        "greenspace": {
-            "file": "greenspace.json",
-            "functions": sorted(ACCESSIBLE_FUNCTION_TYPES),
-            "sha256": sha(greenspace_text.encode()),
-        },
-        "sources": [
-            {
-                "name": "OpenStreetMap raster tiles",
-                "publisher": "OpenStreetMap contributors",
-                "url": "https://www.openstreetmap.org/copyright",
-                "licence": "Open Database Licence (ODbL)",
-                "attribution": "Map data © OpenStreetMap contributors",
-            },
-            {
-                "name": "Terrain Tiles (Terrarium)",
-                "publisher": "Mapzen / AWS Open Data",
-                "url": "https://registry.opendata.aws/terrain-tiles/",
-                "licence": "Open data; composite of SRTM, USGS NED and others (see publisher)",
-                "attribution": "Elevation: Mapzen / AWS Terrain Tiles",
-            },
-            {
-                "name": "Parishes and Non Civil Parished Areas (December 2023) Boundaries EW BFC",
-                "publisher": "ONS Open Geography Portal",
-                "url": "https://geoportal.statistics.gov.uk/",
-                "licence": "Open Government Licence v3.0",
-                "attribution": "Boundaries: ONS, OGL v3.0",
-            },
-            {
-                "name": "OS Open Greenspace",
-                "publisher": "Ordnance Survey",
-                "url": "https://www.ordnancesurvey.co.uk/products/os-open-greenspace",
-                "licence": "Open Government Licence v3.0",
-                "attribution": "Contains OS data © Crown copyright and database right",
-            },
-        ],
     }
-    (OUT / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    write_meta(meta)
     total = sum(p.stat().st_size for p in OUT.iterdir())
     sizes = {"terrain": len(terrain_bytes) // 1024, "imagery": len(imagery_bytes) // 1024}
     print(f"wrote {OUT} ({total // 1024} KB in total; KB per file: {sizes})")

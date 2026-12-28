@@ -21,10 +21,16 @@ describe("fixture build", () => {
       cpSync("src/data", dir, { recursive: true });
       const file = path.join(dir, "metrics.json");
       const metrics = JSON.parse(readFileSync(file, "utf-8"));
-      const rows = metrics.canopy.filter(
+      const rows = metrics.solar_pv.filter(
         (r: { area_code: string }) => r.area_code === "E04012474",
       );
       rows[rows.length - 1].value = 77.7;
+      for (const r of metrics.heat_pump)
+        if (r.area_code === "E04012474") r.value = 0.1;
+      // A parish with no figure must read "No data", never zero.
+      metrics.solar_pv = metrics.solar_pv.filter(
+        (r: { area_name: string }) => r.area_name !== "Aldworth",
+      );
       writeFileSync(file, JSON.stringify(metrics));
 
       const out = path.join(dir, "dist");
@@ -35,18 +41,19 @@ describe("fixture build", () => {
 
       const home = readFileSync(path.join(out, "index.html"), "utf-8");
       const detail = readFileSync(
-        path.join(out, "metrics/canopy/index.html"),
+        path.join(out, "metrics/solar_pv/index.html"),
         "utf-8",
       );
       // The rounded headline, the exact figure and the wording all follow the data.
       expect(home).toMatch(
-        /<strong>\s*<span class="est">~<\/span>\s*78%\s*<\/strong>\s*of the land/,
+        /<strong>\s*<span class="est">~<\/span>\s*78%\s*<\/strong>\s*of homes have solar panels/,
       );
-      expect(home).toContain("77.7%");
+      expect(home).toMatch(/77\.7\s*(<[^>]+>\s*)*%/);
       expect(home).toContain(
-        "more tree cover than South Oxfordshire and England",
+        "ahead of England on solar panels and behind England on heat pumps",
       );
-      expect(detail).toContain("77.7%");
+      expect(detail).toMatch(/77\.7\s*(<[^>]+>\s*)*%/);
+      expect(detail).toMatch(/pin-value pin-none[^>]*>\s*No data/);
       expect(readdirSync(out)).toContain("methodology");
     },
   );

@@ -3,8 +3,6 @@ import { expect, test } from "@playwright/test";
 
 const pages = [
   "",
-  "metrics/canopy/",
-  "metrics/greenspace/",
   "metrics/home_energy/",
   "metrics/solar_pv/",
   "metrics/heat_pump/",
@@ -123,7 +121,7 @@ test("comparison years equal the data's latest year, not the calendar year", asy
       checked++;
     }
   }
-  expect(checked).toBe(6);
+  expect(checked).toBe(4);
 });
 
 test("a calculated change shows both source figures", async ({ page }) => {
@@ -137,7 +135,7 @@ test("a calculated change shows both source figures", async ({ page }) => {
 });
 
 test("hover/focus on a chart mark shows its provenance", async ({ page }) => {
-  await page.goto("metrics/canopy/");
+  await page.goto("metrics/solar_pv/");
   await page.locator("[data-detail] > summary").click();
   const mark = page.locator("figure[data-chart=bars] .mark").first();
   await mark.focus();
