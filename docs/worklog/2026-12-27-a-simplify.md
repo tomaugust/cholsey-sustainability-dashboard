@@ -1,7 +1,7 @@
 # 2026-12-27 — Simplify the site into a short local story
 
 - **Phase / tasks:** P10.1 to P10.9
-- **Branch / PR:** `phase-10-simplify` (PR link in STATUS.md)
+- **Branch / PR:** `phase-10-simplify` / PR #10, squash-merged as `bef2b0e`
 - **Agent / person:** Claude Code agent, plan approved by Tom
 
 ## Goal
@@ -33,6 +33,8 @@ Act on the general-audience review: fewer words and numbers, more impact, no los
 
 ## Review (PR #10, Opus, cycle 1)
 Five findings, all fixed: gas copy wrongly said cold winters move the figure (DESNZ gas data is weather-corrected); headline figures lacked the `~` estimate mark; the verdict sat under the change figures but compares levels, so it moved below the bars; an opened "i" panel broke its row in Chrome; bars stayed empty if script files failed to load. Also restored "air source" in the heat pump copy and fixed small edge cases.
+
+Cycle 2: no blocking findings; two small wording suggestions taken. CI green, merged, Pages deploy checked (three stories live, `noindex` still on, `/compare/` gone).
 
 ## Not done / carried over
 - Five-person phone test and reviewer "S" approval (docs/launch-checklist.md).
