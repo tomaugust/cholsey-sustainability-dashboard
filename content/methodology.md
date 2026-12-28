@@ -18,7 +18,7 @@ sections:
       - We add up the area of mapped public green space inside each boundary and divide by the number of residents. The map data does not include open countryside or common land, and we leave out allotments, churchyards, cemeteries and golf courses. The result is more likely to be too low than too high.
   - heading: Solar panels and heat pumps
     paragraphs:
-      - The Microgeneration Certification Scheme (MCS) counts certified installations. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
+      - The Microgeneration Certification Scheme (MCS) counts certified installations. For heat pumps we count air source systems only. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
       - The parish counts were supplied by MCS. The household numbers come from small census areas that fit each parish only roughly, so parish figures are estimates, and the smallest parishes are the least reliable. A home with more than one system, or one built since the Census, can push a figure up. The latest year is a part year.
   - heading: How we compare areas
     paragraphs:
@@ -26,7 +26,7 @@ sections:
       - Some data is too rough for that kind of verdict. Tree cover is measured for a whole ward, and the green space map misses some kinds of land. For these we only say higher or lower.
   - heading: Everyday wording
     paragraphs:
-      - Headlines round the figures so they are easy to picture, such as one home in so many. The exact figure is always in the sources. A change over time compares the first and last years that Cholsey, South Oxfordshire and England all have. The energy figures are published for each meter, and we call a meter a home.
+      - Headlines round the figures so they are easy to picture, such as one home in so many. The exact figure is always in the sources. A change over time compares the first and last years that Cholsey, South Oxfordshire and England all have. The energy figures are published for each meter, and we call a meter a home. The gas figures are adjusted by the publisher for the weather.
   - heading: Missing data
     paragraphs:
       - We never fill gaps by guessing. If a source has no figure for an area or year, the page says that it is not available.

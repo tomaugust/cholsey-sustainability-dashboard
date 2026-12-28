@@ -39,7 +39,9 @@ describe("fixture build", () => {
         "utf-8",
       );
       // The rounded headline, the exact figure and the wording all follow the data.
-      expect(home).toMatch(/<strong>78%<\/strong>\s*of the land/);
+      expect(home).toMatch(
+        /<strong>\s*<span class="est">~<\/span>\s*78%\s*<\/strong>\s*of the land/,
+      );
       expect(home).toContain("77.7%");
       expect(home).toContain(
         "more tree cover than South Oxfordshire and England",

@@ -86,3 +86,19 @@ test("each home story compares Cholsey, the district and England, with provenanc
       await expect(page.locator(`[id="${id}"].provenance`)).toHaveCount(1);
   }
 });
+
+test("bars still show if the script files never load", async ({ page }) => {
+  await page.route("**/*.js", (r) => r.abort());
+  await page.goto("");
+  await expect
+    .poll(
+      () =>
+        page
+          .locator(".strip-bar")
+          .evaluateAll((els) =>
+            els.every((e) => e.getBoundingClientRect().width > 0),
+          ),
+      { timeout: 8000 },
+    )
+    .toBe(true);
+});

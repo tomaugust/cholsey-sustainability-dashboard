@@ -39,6 +39,7 @@ export function verdictLine(metricId: string, ds: Dataset = dataset): string {
 
 /** A supporting metric's comparison, always as plain higher/lower. */
 export function supportLine(metricId: string, ds: Dataset = dataset): string {
+  if (!getLatest(metricId, areaCodesByRole("subject", ds)[0], ds)) return "";
   const items = relations(metricId, ds, true);
   if (!items.length) return "";
   const phrase = relationPhrase(items);

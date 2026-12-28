@@ -44,7 +44,7 @@ Electric cars and heat pumps will push the figure up. That is fine if they repla
 
 This is the gas an average home uses in a year, mostly for heating and hot water. Burning it gives off carbon dioxide, so less is better.
 
-Cold winters and price rises move the figure. Insulation cuts it for good, and a heat pump can replace the gas boiler.
+The figures are adjusted for the weather, so a mild winter should not explain a fall. Insulation cuts it for good, and a heat pump can replace the gas boiler.
 
 ### Opportunities
 
@@ -78,7 +78,7 @@ Green space helps people stay active, meet neighbours and feel calmer. It also g
 
 A heat pump warms a home with heat from the air outside. It uses much less energy than a gas boiler and can run on clean power.
 
-We count systems fitted by certified installers and compare them with the number of homes at the last Census. In small villages a few homes can change the figure a lot.
+We count air source systems fitted by certified installers and compare them with the number of homes at the last Census. In small villages a few homes can change the figure a lot.
 
 ### Opportunities
 
@@ -152,7 +152,7 @@ We add up the area of mapped public green space inside each boundary and divide 
 
 ### Solar panels and heat pumps
 
-The Microgeneration Certification Scheme (MCS) counts certified installations. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
+The Microgeneration Certification Scheme (MCS) counts certified installations. For heat pumps we count air source systems only. For each parish we take the running total of installations up to the end of each year and divide it by the number of households in the parish at the last Census. For South Oxfordshire and England we do the same with their own counts and households.
 
 The parish counts were supplied by MCS. The household numbers come from small census areas that fit each parish only roughly, so parish figures are estimates, and the smallest parishes are the least reliable. A home with more than one system, or one built since the Census, can push a figure up. The latest year is a part year.
 
@@ -164,7 +164,7 @@ Some data is too rough for that kind of verdict. Tree cover is measured for a wh
 
 ### Everyday wording
 
-Headlines round the figures so they are easy to picture, such as one home in so many. The exact figure is always in the sources. A change over time compares the first and last years that Cholsey, South Oxfordshire and England all have. The energy figures are published for each meter, and we call a meter a home.
+Headlines round the figures so they are easy to picture, such as one home in so many. The exact figure is always in the sources. A change over time compares the first and last years that Cholsey, South Oxfordshire and England all have. The energy figures are published for each meter, and we call a meter a home. The gas figures are adjusted by the publisher for the weather.
 
 ### Missing data
 

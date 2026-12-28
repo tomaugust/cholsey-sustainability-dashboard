@@ -30,6 +30,7 @@ const metrics = story.metrics.map((id) => {
     levels,
     changed: isChange ? changeRows(id, ctx) : [],
     stat: s?.stat,
+    estimate: s?.estimate,
     statProv:
       s && (s.change ? changeProvId(ctx, s.change) : provId(ctx, s.row)),
     url: href(`/metrics/${tile.id}/`),
@@ -64,7 +65,11 @@ const links = [...new Map(metrics.map((m) => [m.url, m])).values()];
   {
     lead.stat && (
       <p class="headline" data-headline data-value data-prov-id={lead.statProv}>
-        <strong>{lead.stat.lead}</strong> {lead.stat.rest}
+        <strong>
+          {lead.estimate && <span class="est">~</span>}
+          {lead.stat.lead}
+        </strong>{" "}
+        {lead.stat.rest}
       </p>
     )
   }
@@ -79,7 +84,11 @@ const links = [...new Map(metrics.map((m) => [m.url, m])).values()];
         m.stat && (
           <p class="support">
             <span data-value data-prov-id={m.statProv}>
-              <strong>{m.stat.lead}</strong> {m.support}.
+              <strong>
+                {m.estimate && <span class="est">~</span>}
+                {m.stat.lead}
+              </strong>{" "}
+              {m.support}.
             </span>
             {supportLine(m.id)}
           </p>

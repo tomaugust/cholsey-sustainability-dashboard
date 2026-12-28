@@ -6,7 +6,7 @@ reviewed_on: null
 what_this_means: |
   This is the gas an average home uses in a year, mostly for heating and hot water. Burning it gives off carbon dioxide, so less is better.
 
-  Cold winters and price rises move the figure. Insulation cuts it for good, and a heat pump can replace the gas boiler.
+  The figures are adjusted for the weather, so a mild winter should not explain a fall. Insulation cuts it for good, and a heat pump can replace the gas boiler.
 opportunities:
   - title: Find ways to save energy at home
     description: The government's energy efficiency tool suggests improvements, such as insulation, and points to any grants you may be able to get.

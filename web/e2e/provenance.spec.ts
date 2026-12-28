@@ -145,3 +145,43 @@ test("hover/focus on a chart mark shows its provenance", async ({ page }) => {
     page.locator("figure[data-chart=bars] .chart-detail dl"),
   ).toContainText("Geography used");
 });
+
+test("every Cholsey headline built on an estimate carries the ~ mark", async ({
+  page,
+}) => {
+  for (const route of pages) {
+    await page.goto(route);
+    const unmarked = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll("[data-headline], .support [data-value]"),
+      ].flatMap((el) => {
+        const flag = document
+          .getElementById(el.getAttribute("data-prov-id")!)
+          ?.querySelector('[data-field="flag"]')
+          ?.textContent?.trim();
+        return flag !== "none" && !el.querySelector(".est")
+          ? [el.textContent]
+          : [];
+      }),
+    );
+    expect(unmarked, route).toEqual([]);
+  }
+});
+
+test("opening a source button puts the source under the row, not beside it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("metrics/home_energy/");
+  const strip = page.locator(".strip-i").first();
+  const row = strip.locator(".strip-row").first();
+  const bar = row.locator(".strip-track");
+  const top = async () =>
+    (await bar.boundingBox())!.y - (await row.boundingBox())!.y;
+  const before = await top();
+  await row.locator("summary").click();
+  const dl = (await row.locator("dl").boundingBox())!;
+  expect(Math.abs((await top()) - before)).toBeLessThan(3);
+  expect(dl.width).toBeGreaterThan(300);
+  expect(dl.y).toBeGreaterThan((await bar.boundingBox())!.y);
+});

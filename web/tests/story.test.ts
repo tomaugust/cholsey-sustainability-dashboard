@@ -25,8 +25,8 @@ describe("plain units", () => {
     expect(oneInN(10.83)).toBe("1 in 9");
     expect(oneInN(2.81)).toBe("1 in 36");
     expect(oneInN(50)).toBe("1 in 2");
-    expect(oneInN(80)).toBe("80%");
-    expect(oneInN(0)).toBe("None");
+    expect(oneInN(60)).toBe("60%");
+    expect(oneInN(0)).toBe("No");
   });
   it("words a change by its direction", () => {
     expect(changeWords(-17.4)).toBe("17% less");
@@ -58,6 +58,16 @@ describe("plain units", () => {
     const def = dataset.config.metrics.gas;
     expect(plainStat(def, row, change, 2015).rest).toBe("gas per home too");
     expect(plainStat(def, row, change, 2014).rest).toContain("than in 2015");
+  });
+  it("marks a headline as an estimate if any row behind it is flagged", () => {
+    for (const id of Object.keys(dataset.config.metrics))
+      expect(cholseyStat(id)!.estimate, id).toBe(true);
+    const clean = withCholsey("gas", (r) => (r.flag = "none"));
+    expect(cholseyStat("gas", clean)!.estimate).toBe(false);
+    const firstOnly = withCholsey("gas", (r) => {
+      r.flag = r.year === 2015 ? "parish_estimate" : "none";
+    });
+    expect(cholseyStat("gas", firstOnly)!.estimate).toBe(true);
   });
   it("falls back to the level when no change can be worked out", () => {
     const def = dataset.config.metrics.gas;
@@ -103,6 +113,11 @@ describe("generated sentences", () => {
     );
     const poor = withCholsey("solar_pv", (r) => (r.value = 1));
     expect(verdictLine("solar_pv", poor)).toContain("Worse than");
+  });
+  it("say nothing to compare when Cholsey has no figure", () => {
+    const none = structuredClone(dataset);
+    none.metrics.gas = none.metrics.gas.filter((r) => r.area_code !== CHOLSEY);
+    expect(supportLine("gas", none)).toBe("");
   });
   it("supporting lines always state higher or lower", () => {
     expect(supportLine("gas")).toBe(

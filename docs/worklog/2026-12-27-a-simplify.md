@@ -27,9 +27,12 @@ Act on the general-audience review: fewer words and numbers, more impact, no los
 ## Verification
 - Phone length at 390 x 844: home 15.0 to 3.6 screens, Home energy 10.7 to 4.4, canopy 6.1 to 2.6.
 - Home page visible words about 260; the review counted about 2,500 before, by a looser method that included some collapsed text.
-- `pytest` 377 passed; Vitest 71 passed; Playwright 83 passed; ruff, eslint, prettier clean.
+- `pytest` 377 passed; Vitest 73 passed; Playwright 86 passed; ruff, eslint, prettier clean.
 - Lighthouse mobile 100/100/100 (performance, accessibility, best practices) on home and Home energy.
 - Before and after screenshots: `docs/screenshots/phase-10/`.
+
+## Review (PR #10, Opus, cycle 1)
+Five findings, all fixed: gas copy wrongly said cold winters move the figure (DESNZ gas data is weather-corrected); headline figures lacked the `~` estimate mark; the verdict sat under the change figures but compares levels, so it moved below the bars; an opened "i" panel broke its row in Chrome; bars stayed empty if script files failed to load. Also restored "air source" in the heat pump copy and fixed small edge cases.
 
 ## Not done / carried over
 - Five-person phone test and reviewer "S" approval (docs/launch-checklist.md).

@@ -39,7 +39,11 @@ const hasTrend = getSeries(metricId, SUBJECT_CODE).length > 1;
   {
     s && own && (
       <p class="headline" data-headline data-value data-prov-id={own.provId}>
-        <strong>{s.stat.lead}</strong> {s.stat.rest}
+        <strong>
+          {s.estimate && <span class="est">~</span>}
+          {s.stat.lead}
+        </strong>{" "}
+        {s.stat.rest}
       </p>
     )
   }
@@ -67,13 +71,16 @@ const hasTrend = getSeries(metricId, SUBJECT_CODE).length > 1;
       </div>
     )
   }
-  <Indicator metricId={metricId} />
   <ReferenceStrip
     metricId={metricId}
     caption={`${def.measure},`}
     rows={levels}
     sources
   />
+  {
+    /* Under the bars, because it compares these levels, not the change above. */
+  }
+  <Indicator metricId={metricId} />
   {hasTrend && <TrendChart metricId={metricId} scope="core" />}
   <div class="prose" data-content="what-this-means">
     {content.what_this_means.split(/\n\s*\n/).map((p) => <p>{p}</p>)}

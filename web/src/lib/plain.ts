@@ -59,11 +59,11 @@ export function changeWords(pct: number): string {
   return n === 0 ? "no change" : `${n}% ${pct < 0 ? "less" : "more"}`;
 }
 
-/** 10.8 -> "1 in 9". Shares of half or more stay as a percentage. */
+/** 10.8 -> "1 in 9". Shares over half stay as a percentage. */
 export function oneInN(pct: number): string {
-  if (pct <= 0) return "None";
-  const n = Math.round(100 / pct);
-  return n < 2 ? `${Math.round(pct)}%` : `1 in ${n}`;
+  if (pct <= 0) return "No";
+  if (pct > 50) return `${Math.round(pct)}%`;
+  return `1 in ${Math.round(100 / pct)}`;
 }
 
 export interface PlainStat {
@@ -129,5 +129,9 @@ export function cholseyStat(metricId: string, ds: Dataset = dataset) {
     def.plain.rule === "change_since_first"
       ? changes(metricId, ds).get(code)
       : undefined;
-  return { row, change, stat: plainStat(def, row, change) };
+  // An estimate at either end of a change makes the change an estimate.
+  const estimate = [row, change?.from, change?.to].some(
+    (r) => r !== undefined && r.flag !== "none",
+  );
+  return { row, change, estimate, stat: plainStat(def, row, change) };
 }
