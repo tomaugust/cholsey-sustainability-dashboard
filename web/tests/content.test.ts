@@ -17,6 +17,7 @@ import {
 } from "../src/lib/content";
 import { fleschReadingEase } from "../src/lib/readability";
 import { dataset } from "../src/lib/data";
+import { withParked } from "./fixtures/withParked";
 
 const metricIds = Object.keys(dataset.config.metrics);
 
@@ -148,19 +149,27 @@ describe("home content and caveats (ADR-0020)", () => {
   const home = readContentFile("home.md");
   it("needs exactly one heading for each story in the config", () => {
     expect(() => validateHome(home)).not.toThrow();
-    expect(() => validateHome(home.replace("id: clean", "id: other"))).toThrow(
-      /one heading for each story/,
-    );
+    expect(() =>
+      validateHome(home.replace("id: renewable", "id: other")),
+    ).toThrow(/one heading for each story/);
   });
   it("rejects typed numbers", () => {
     expect(() =>
-      validateHome(home.replace("Clean energy", "Clean energy up 5")),
+      validateHome(home.replace("Solar panels and", "Solar panels up 5 and")),
     ).toThrow(/digits/);
   });
   it("requires a caveat when a metric's data is weak", () => {
-    const canopy = readContentFile("metrics/canopy.md");
-    expect(() =>
-      validateMetricContent(canopy.replace(/^caveat:.*$/m, ""), "canopy"),
-    ).toThrow(/caveat is required/);
+    // The parked pages (ADR-0021) must stay valid, ready to come back.
+    const ds = withParked();
+    for (const id of ["canopy", "greenspace"]) {
+      const page = readFileSync(
+        `../docs/parked/green-infrastructure/${id}.md`,
+        "utf-8",
+      );
+      expect(() => validateMetricContent(page, id, ds)).not.toThrow();
+      expect(() =>
+        validateMetricContent(page.replace(/^caveat:.*$/m, ""), id, ds),
+      ).toThrow(/caveat is required/);
+    }
   });
 });

@@ -2,7 +2,7 @@ import { dataset } from "./data";
 
 export const SITE_NAME = "Cholsey Parish Sustainability Dashboard";
 export const SITE_DESCRIPTION =
-  "How Cholsey is doing on trees, green space and home energy, compared with nearby parishes, South Oxfordshire and England.";
+  "Solar panels, heat pumps and home energy use in Cholsey, compared with nearby parishes, South Oxfordshire and England.";
 export const REPO_URL =
   "https://github.com/tomaugust/cholsey-sustainability-dashboard";
 export const OGL_URL =

@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { JSON_SCHEMA, load } from "js-yaml";
-import { dataset } from "./data";
+import { dataset, type Dataset } from "./data";
 
 export interface Opportunity {
   title: string;
@@ -116,6 +116,7 @@ function checkStatus(d: Record<string, unknown>, name: string): ContentStatus {
 export function validateMetricContent(
   raw: string,
   metricId: string,
+  ds: Dataset = dataset,
 ): MetricContent {
   const name = `content/metrics/${metricId}.md`;
   const d = parseFrontMatter(raw, name);
@@ -127,7 +128,7 @@ export function validateMetricContent(
   noDigits(d.what_this_means, `${name}: what_this_means`);
   if (d.caveat !== undefined && !isStr(d.caveat))
     throw new ContentError(`${name}: caveat must be text`);
-  const reliability = dataset.config.metrics[metricId]?.reliability ?? "normal";
+  const reliability = ds.config.metrics[metricId]?.reliability ?? "normal";
   if (reliability !== "normal" && !isStr(d.caveat))
     throw new ContentError(
       `${name}: caveat is required (reliability is ${reliability})`,
@@ -271,6 +272,6 @@ export function anyDraft(): boolean {
     loadAbout(),
     loadGlossary(),
     loadMethodology(),
-    ...Object.keys(dataset.config.metrics).map(loadMetricContent),
+    ...Object.keys(dataset.config.metrics).map((id) => loadMetricContent(id)),
   ].some((c) => c.status === "draft");
 }

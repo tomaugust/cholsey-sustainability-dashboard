@@ -15,7 +15,7 @@ This plan turns the spec into phased, testable work. The spec says **what** to b
 
 1. [Guiding principles](#1-guiding-principles)
 2. [Target architecture](#2-target-architecture)
-3. [Phase plan](#3-phase-plan): Phase 0 to Phase 10
+3. [Phase plan](#3-phase-plan): Phase 0 to Phase 11
 4. [Agent working protocol & documentation strategy](#4-agent-working-protocol--documentation-strategy)
 5. [Testing strategy](#5-testing-strategy)
 6. [Risks & open questions](#6-risks--open-questions)
@@ -497,6 +497,20 @@ Every phase has these parts:
 - *Manual:* five local people try it on their phones (docs/launch-checklist.md).
 
 **Exit criteria:** automated gates green, PR merged; the manual check stays on the launch checklist.
+
+### Phase 11 — Energy focus
+
+**Goal:** the site is only about renewable energy and home energy use. Tree cover and green space come off, with the work kept ([ADR-0021](decisions/0021-focus-on-energy.md)).
+
+| ID | Work package |
+| --- | --- |
+| P11.1 | `parked` metrics in the pipeline: kept in `metrics.csv`, not published to the site |
+| P11.2 | Two stories on the home page, renewables first; pages, map layer and wording for the parked metrics removed |
+| P11.3 | Record in `docs/parked/green-infrastructure/`, ADR-0021 |
+
+**Tests of success:** a contract test proves parked metrics stay in the CSV and off the site; every existing gate passes at the same strictness.
+
+**Exit criteria:** automated gates green, PR merged.
 
 ---
 

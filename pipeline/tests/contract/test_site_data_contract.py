@@ -61,6 +61,19 @@ def test_metric_config_json_is_not_stale():
     )
 
 
+def test_parked_metrics_stay_in_the_csv_but_off_the_site():
+    """ADR-0021: parking keeps the work, and publishes none of it."""
+    metrics = load_metrics()
+    csv_ids = set(pd.read_csv(REPO_ROOT / "data" / "processed" / "metrics.csv")["metric_id"])
+    parked = {m for m, e in metrics.items() if e.get("parked")}
+    assert parked == {"canopy", "greenspace"}
+    assert parked <= csv_ids
+    assert set(_load("metrics.json")) == csv_ids - parked
+    assert set(_load("metric_config.json")["metrics"]) == csv_ids - parked
+    cited = {r["source_id"] for rows in _load("metrics.json").values() for r in rows}
+    assert set(_load("sources.json")) == cited
+
+
 def test_every_tile_metric_has_data():
     grouped = _load("metrics.json")
     for tile in _load("metric_config.json")["tiles"]:

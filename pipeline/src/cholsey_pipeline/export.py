@@ -33,6 +33,7 @@ from typing import Any, Protocol
 
 import pandas as pd
 
+from cholsey_pipeline.registry import on_site
 from cholsey_pipeline.validate.metrics_schema import METRICS_CSV_SCHEMA
 
 
@@ -236,7 +237,7 @@ def build_metric_config_json(
     """The front end's metric registry (ADR-0013): labels, units, direction
     and comparison bands from `config/metrics.yaml`, plus the tile groups
     and the home page's stories (ADR-0020), so the site never hard-codes which metrics exist or how
-    they group. Stretch metrics (no data yet) are left out. Deterministic from config
+    they group. Stretch and parked metrics are left out. Deterministic from config
     alone -- no pipeline run needed to regenerate it."""
     keys = (
         "label",
@@ -252,7 +253,7 @@ def build_metric_config_json(
     core = {
         metric_id: {k: entry[k] for k in keys if k in entry}
         for metric_id, entry in metrics.items()
-        if not entry.get("stretch")
+        if on_site(entry)
     }
     # Tile order follows metrics.yaml; a group sits where its first member does.
     tiles: list[dict[str, Any]] = []
@@ -272,6 +273,13 @@ def build_metric_config_json(
         "tiles": tiles,
         "stories": [{"id": story_id, **entry} for story_id, entry in (stories or {}).items()],
     }
+
+
+def site_rows(df: pd.DataFrame, metrics: dict[str, dict]) -> pd.DataFrame:
+    """The rows of metrics.csv that the site shows. Parked metrics (ADR-0021)
+    stay in the CSV but are not published to `web/src/data/`."""
+    shown = [metric_id for metric_id, entry in metrics.items() if on_site(entry)]
+    return df[df["metric_id"].isin(shown)]
 
 
 def write_json(data: Any, path: Path) -> None:

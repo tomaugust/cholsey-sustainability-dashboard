@@ -10,12 +10,14 @@ import {
 import { storySentence, supportLine, verdictLine } from "../src/lib/story";
 import { barGeometry, changeRows, levelRows } from "../src/lib/strip";
 import type { MetricRow } from "../src/lib/types";
+import { withParked } from "./fixtures/withParked";
 
 const CHOLSEY = "E04012474";
-const story = (id: string) => dataset.config.stories.find((s) => s.id === id)!;
+const parked = withParked();
+const story = (id: string) => parked.config.stories.find((s) => s.id === id)!;
 /** A copy of the dataset with Cholsey's rows for one metric changed. */
 const withCholsey = (metric: string, f: (r: MetricRow) => void) => {
-  const ds = structuredClone(dataset);
+  const ds = withParked();
   ds.metrics[metric].filter((r) => r.area_code === CHOLSEY).forEach(f);
   return ds;
 };
@@ -40,7 +42,7 @@ describe("plain units", () => {
     expect(new Set(c.map((x) => x.to.year)).size).toBe(1);
   });
   it("gives no change when there is only one year", () => {
-    expect(changes("canopy").size).toBe(0);
+    expect(changes("canopy", parked).size).toBe(0);
   });
   it("matches the published figures for Cholsey", () => {
     expect(cholseyStat("electricity")!.stat).toEqual({
@@ -50,8 +52,8 @@ describe("plain units", () => {
     expect(cholseyStat("gas")!.stat.lead).toBe("18% less");
     expect(cholseyStat("solar_pv")!.stat.lead).toBe("1 in 9");
     expect(cholseyStat("heat_pump")!.stat.lead).toBe("1 in 36");
-    expect(cholseyStat("canopy")!.stat.lead).toBe("10%");
-    expect(cholseyStat("greenspace")!.stat.lead).toBe("20 m²");
+    expect(cholseyStat("canopy", parked)!.stat.lead).toBe("10%");
+    expect(cholseyStat("greenspace", parked)!.stat.lead).toBe("20 m²");
   });
   it("does not repeat a year that is already given", () => {
     const { row, change } = cholseyStat("gas")!;
@@ -60,8 +62,8 @@ describe("plain units", () => {
     expect(plainStat(def, row, change, 2014).rest).toContain("than in 2015");
   });
   it("marks a headline as an estimate if any row behind it is flagged", () => {
-    for (const id of Object.keys(dataset.config.metrics))
-      expect(cholseyStat(id)!.estimate, id).toBe(true);
+    for (const id of Object.keys(parked.config.metrics))
+      expect(cholseyStat(id, parked)!.estimate, id).toBe(true);
     const clean = withCholsey("gas", (r) => (r.flag = "none"));
     expect(cholseyStat("gas", clean)!.estimate).toBe(false);
     const firstOnly = withCholsey("gas", (r) => {
@@ -77,14 +79,20 @@ describe("plain units", () => {
 });
 
 describe("generated sentences", () => {
-  it("tell the three stories from the current data", () => {
+  it("the site tells the renewable story first, then energy use", () => {
+    expect(dataset.config.stories.map((s) => s.id)).toEqual([
+      "renewable",
+      "energy",
+    ]);
+  });
+  it("tell each story from the current data", () => {
     expect(storySentence(story("energy"))).toBe(
       "Homes here use less electricity and gas than they used to.",
     );
-    expect(storySentence(story("clean"))).toBe(
+    expect(storySentence(story("renewable"))).toBe(
       "Cholsey is ahead of England on solar panels and heat pumps.",
     );
-    expect(storySentence(story("nature"))).toBe(
+    expect(storySentence(story("nature"), parked)).toBe(
       "It has less tree cover and public green space than South Oxfordshire and England.",
     );
   });
@@ -96,7 +104,7 @@ describe("generated sentences", () => {
       "Homes here use less electricity and more gas than they used to.",
     );
     const behind = withCholsey("heat_pump", (r) => (r.value = 0.1));
-    expect(storySentence(story("clean"), behind)).toBe(
+    expect(storySentence(story("renewable"), behind)).toBe(
       "Cholsey is ahead of England on solar panels and behind England on heat pumps.",
     );
     const leafy = withCholsey("canopy", (r) => (r.value = 19));
@@ -106,7 +114,9 @@ describe("generated sentences", () => {
   });
   it("never judge weaker data, but do judge the rest", () => {
     for (const id of ["canopy", "greenspace"]) {
-      expect(verdictLine(id)).toBe("Lower than South Oxfordshire and England.");
+      expect(verdictLine(id, parked)).toBe(
+        "Lower than South Oxfordshire and England.",
+      );
     }
     expect(verdictLine("solar_pv")).toBe(
       "Similar to South Oxfordshire and better than England.",

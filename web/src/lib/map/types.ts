@@ -15,18 +15,12 @@ export interface BakedParish {
   geometry: { type: "Polygon"; coordinates: Ring[] };
 }
 
-export interface BakedSite {
-  function: string;
-  geometry: { type: "Polygon" | "MultiPolygon"; coordinates: unknown };
-}
-
 export interface MapAssets {
   meta: MapMeta;
   /** Heights in metres, row-major, row 0 = north. */
   heights: Float32Array;
   imagery: HTMLImageElement;
   parishes: BakedParish[];
-  sites: BakedSite[];
 }
 
 /** One parish on one layer, prepared on the server from the real data. */
@@ -42,7 +36,7 @@ export interface LayerItem {
   sameWard?: boolean;
 }
 
-export type LayerMode = "overview" | "prisms" | "greenspace";
+export type LayerMode = "overview" | "prisms";
 
 export interface LayerConfig {
   id: string;

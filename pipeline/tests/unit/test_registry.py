@@ -225,13 +225,14 @@ class TestLoadSources:
         assert sources["pending"]["discovery_rule"] == "Investigate access first (P2.7)."
 
 
-def test_load_tile_groups_rejects_stretch_metric(tmp_path):
+@pytest.mark.parametrize("hidden", ["stretch", "parked"])
+def test_load_tile_groups_rejects_hidden_metric(tmp_path, hidden):
     import pytest
 
     from cholsey_pipeline.registry import RegistryError, load_tile_groups
 
     (tmp_path / "metrics.yaml").write_text(
-        "metrics:\n  a: {label: A, unit: u, direction: neutral, stretch: true}\n"
+        f"metrics:\n  a: {{label: A, unit: u, direction: neutral, {hidden}: true}}\n"
         "tile_groups:\n  g: {label: G, metrics: [a]}\n"
     )
     with pytest.raises(RegistryError):
@@ -244,8 +245,9 @@ PLAIN = "short_label: A, measure: M, plain: {rule: percent, noun: trees}"
 @pytest.mark.parametrize(
     "metric_extra, story, message",
     [
-        (PLAIN, "{metrics: [a, z], map_metric: a}", "unknown or stretch"),
-        (PLAIN + ", stretch: true", "{metrics: [a], map_metric: a}", "unknown or stretch"),
+        (PLAIN, "{metrics: [a, z], map_metric: a}", "unknown, stretch or parked"),
+        (PLAIN + ", stretch: true", "{metrics: [a], map_metric: a}", "unknown, stretch or parked"),
+        (PLAIN + ", parked: true", "{metrics: [a], map_metric: a}", "unknown, stretch or parked"),
         ("short_label: A", "{metrics: [a], map_metric: a}", "is missing"),
         (PLAIN, "{metrics: [a], map_metric: b}", "map_metric"),
         (PLAIN, "{map_metric: a}", "needs a metrics list"),
@@ -262,11 +264,11 @@ def test_load_stories_rejects_bad_entries(tmp_path, metric_extra, story, message
         load_stories(tmp_path)
 
 
-def test_stories_cover_every_core_metric_once():
-    from cholsey_pipeline.registry import load_stories
+def test_stories_cover_every_metric_on_the_site_once():
+    from cholsey_pipeline.registry import load_stories, on_site
 
     told = [m for s in load_stories().values() for m in s["metrics"]]
-    core = [m for m, e in load_metrics().items() if not e.get("stretch")]
+    core = [m for m, e in load_metrics().items() if on_site(e)]
     assert sorted(told) == sorted(core)
 
 

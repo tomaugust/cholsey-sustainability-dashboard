@@ -2,14 +2,12 @@
 status: draft
 reviewed_by: null
 reviewed_on: null
-title: How is Cholsey doing?
+title: Renewable energy in Cholsey
 stories:
+  - id: renewable
+    heading: Solar panels and heat pumps
   - id: energy
-    heading: Energy at home
-  - id: clean
-    heading: Clean energy
-  - id: nature
-    heading: Trees and green space
+    heading: Energy used at home
 see_where:
   heading: See where
   text: Tap a village. In small ones, a few homes sway the figures.

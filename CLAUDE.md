@@ -1,6 +1,6 @@
 # CLAUDE.md — agent entry point
 
-Cholsey Parish Sustainability Dashboard: a static, zero-cost public dashboard that tracks Cholsey parish's environmental and energy-transition indicators, benchmarks them against neighbouring parishes, the district and the national average, and links each one to local actions. Every number on it must be traceable to its source.
+Cholsey Parish Sustainability Dashboard: a static, zero-cost public dashboard that tracks Cholsey parish's renewable energy uptake and home energy use (tree cover and green space are parked, ADR-0021), benchmarks them against neighbouring parishes, the district and the national average, and links each one to local actions. Every number on it must be traceable to its source.
 
 ## Read first, in this order, every session
 

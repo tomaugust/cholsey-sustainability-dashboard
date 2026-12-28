@@ -8,7 +8,6 @@ import metaUrl from "../data/map/meta.json?url";
 import terrainUrl from "../data/map/terrain.bin?url";
 import imageryUrl from "../data/map/imagery.jpg?url";
 import parishesUrl from "../data/map/parishes.json?url";
-import greenspaceUrl from "../data/map/greenspace.json?url";
 import { dataset, getLatest, href, SUBJECT_CODE } from "../lib/data";
 import { buildLayer, buildHomeLayers, buildPoster } from "../lib/map/layers";
 import { provId } from "../lib/chart";
@@ -33,7 +32,6 @@ const urls = {
   terrain: terrainUrl,
   imagery: imageryUrl,
   parishes: parishesUrl,
-  greenspace: greenspaceUrl,
 };
 const first = layers[0].id;
 const ctx = (layerId: string) => `map-${layerId}`;

@@ -3,9 +3,7 @@
 import { areaCodesByRole, dataset, getLatest, type Dataset } from "../data";
 import { formatNumber, formatUnit } from "../format";
 import { latToV, lonToU, ringCentroid, type Ring } from "./geo";
-import type { LayerConfig, LayerItem, LayerMode } from "./types";
-
-const MODE: Record<string, LayerMode> = { greenspace: "greenspace" };
+import type { LayerConfig, LayerItem } from "./types";
 
 /** Parishes that appear on the map: Cholsey and its comparators. */
 export function mapAreaCodes(ds: Dataset = dataset): string[] {
@@ -53,7 +51,7 @@ export function buildLayer(
   });
   return {
     id: metricId,
-    mode: MODE[metricId] ?? "prisms",
+    mode: "prisms",
     title: def.short_label,
     unit: formatUnit(def.unit),
     note:

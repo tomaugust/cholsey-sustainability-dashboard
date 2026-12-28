@@ -12,13 +12,11 @@ import {
 } from "../src/lib/data";
 
 describe("tiles", () => {
-  it("has the five headline tiles with electricity+gas combined", () => {
+  it("has the three energy topics, renewables first, with electricity+gas combined", () => {
     expect(getTiles().map((t) => t.id)).toEqual([
-      "canopy",
-      "greenspace",
-      "home_energy",
       "solar_pv",
       "heat_pump",
+      "home_energy",
     ]);
     expect(getTile("home_energy")?.metrics).toEqual(["electricity", "gas"]);
   });

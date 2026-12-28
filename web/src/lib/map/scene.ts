@@ -4,7 +4,7 @@
  * numbers shown come from the server-rendered DOM; this file only draws. */
 import * as THREE from "three";
 import { latToV, lonToU, metresPerUnit, ringCentroid, type Ring } from "./geo";
-import type { BakedSite, LayerConfig, MapAssets } from "./types";
+import type { LayerConfig, MapAssets } from "./types";
 
 export interface PinScreen {
   code: string;
@@ -285,37 +285,10 @@ export function createScene(
     pinAnchors = [];
   }
 
-  function siteMeshes(sites: BakedSite[]) {
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x22a06b,
-      roughness: 0.6,
-    });
-    for (const s of sites) {
-      const polys =
-        s.geometry.type === "Polygon"
-          ? [s.geometry.coordinates as Ring[]]
-          : (s.geometry.coordinates as Ring[][]);
-      for (const rings of polys) {
-        const ring = rings[0];
-        const hs = ring.map(([lon, lat]) => heightAt(lon, lat));
-        const y0 = ((Math.min(...hs) - hMin) * exagTarget) / 1000;
-        const geo = new THREE.ExtrudeGeometry(ringToShape(ring), {
-          depth: 0.12,
-          bevelEnabled: false,
-        });
-        geo.rotateX(-Math.PI / 2);
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.y = y0 - 0.01;
-        layerGroup.add(mesh);
-      }
-    }
-  }
-
   function setLayer(layer: LayerConfig) {
     clearLayer();
     paintTexture(layer.mode);
-    exagTarget =
-      layer.mode === "prisms" ? 1 : layer.mode === "greenspace" ? 4 : 3;
+    exagTarget = layer.mode === "prisms" ? 1 : 3;
     layerStart = performance.now();
     const values = layer.items
       .map((i) => i.value)
@@ -330,8 +303,7 @@ export function createScene(
     distTarget = Math.max(widthKm, depthKm) * 1.55;
     if (layer.mode !== "prisms") {
       focusTarget.set(-ccx * 0.6, 0, -ccz * 0.6);
-      distTarget =
-        Math.max(widthKm, depthKm) * (layer.mode === "greenspace" ? 0.5 : 1.25);
+      distTarget = Math.max(widthKm, depthKm) * 1.25;
     }
     parishRings.forEach((p, idx) => {
       const [cx, cz] = toXZ(...ringCentroid(p.ring));
@@ -375,7 +347,6 @@ export function createScene(
         local: new THREE.Vector3(cx, topY, cz),
       });
     });
-    if (layer.mode === "greenspace") siteMeshes(assets.sites);
   }
 
   // ---- Controls ----

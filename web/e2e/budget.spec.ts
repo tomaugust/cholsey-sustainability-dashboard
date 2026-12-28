@@ -65,13 +65,7 @@ for (const js of [true, false]) {
       expect(first.y + first.height).toBeLessThanOrEqual(2 * SCREEN);
     });
 
-    for (const id of [
-      "canopy",
-      "greenspace",
-      "home_energy",
-      "solar_pv",
-      "heat_pump",
-    ]) {
+    for (const id of ["home_energy", "solar_pv", "heat_pump"]) {
       test(`${id}: at most 4 screens above "Show the detail"`, async ({
         page,
       }) => {

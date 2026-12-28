@@ -33,6 +33,7 @@ Each file records one significant decision: its context, the options considered,
 | [0018](0018-three-js-for-the-3d-map.md) | Add three.js for the 3D Cholsey map (Phase 9) | Accepted | 2026-10-04 |
 | [0019](0019-mcs-parish-series.md) | Solar PV and heat pump uptake from MCS parish data: cumulative installs over Census households | Accepted | 2026-12-17 |
 | [0020](0020-simplify-to-a-story.md) | Simplify the site into a short local story (deviates from spec §6) | Accepted | 2026-12-27 |
+| [0021](0021-focus-on-energy.md) | Focus the site on energy and park tree cover and green space (deviates from spec §3) | Accepted | 2026-12-28 |
 
 ## Template
 
