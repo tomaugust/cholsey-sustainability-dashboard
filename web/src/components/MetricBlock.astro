@@ -54,7 +54,7 @@ const hasTrend = getSeries(metricId, SUBJECT_CODE).length > 1;
           <span
             data-value
             data-prov-id={r.provId}
-            set:text={`${r.name}: ${r.text}${r.suffix}`}
+            set:text={`${r.name}: ${r.estimate ? "~" : ""}${r.text}${r.suffix}`}
           />
         ))}
         <details class="sources">

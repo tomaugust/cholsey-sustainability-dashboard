@@ -44,7 +44,7 @@ Electric cars and heat pumps will push the figure up. That is fine if they repla
 
 This is the gas an average home uses in a year, mostly for heating and hot water. Burning it gives off carbon dioxide, so less is better.
 
-The figures are adjusted for the weather, so a mild winter should not explain a fall. Insulation cuts it for good, and a heat pump can replace the gas boiler.
+The figures are adjusted for the weather, so a mild winter should not explain a fall. Insulation cuts gas use for good, and a heat pump can replace the gas boiler.
 
 ### Opportunities
 
